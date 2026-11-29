@@ -353,6 +353,9 @@ object Bazaars : IonServerComponent() {
 		val itemValidationResult = checkValidString(itemString)
 		val itemReference: ItemStack = itemValidationResult.result ?: return itemValidationResult
 
+		val amountResult = checkValidQuantity(limit)
+		if (!amountResult.isSuccess()) return amountResult
+
 		val itemResult = checkIsSelling(player, territory, itemString)
 		val resultItem = itemResult.result ?: return itemResult
 		val key = BazaarGuard.listingKey(resultItem._id)
@@ -1108,6 +1111,8 @@ object Bazaars : IonServerComponent() {
 	 * @param limit the limit to take
 	 **/
 	fun takePlayerItemsOfType(inventory: Inventory, itemReference: ItemStack, limit: Int): Int {
+		if (limit <= 0) return 0
+
 		var remaining = limit
 		var count = 0
 
