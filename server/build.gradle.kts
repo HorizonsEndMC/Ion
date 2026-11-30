@@ -80,7 +80,7 @@ tasks.named<KotlinJvmCompile>("compileKotlin") {
 
 paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.MOJANG_PRODUCTION
 
-kotlin.jvmToolchain(25)
+kotlin.jvmToolchain(21)
 
 tasks.withType<AbstractArchiveTask>().configureEach {
 	isPreserveFileTimestamps = false

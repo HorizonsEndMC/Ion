@@ -42,7 +42,7 @@ tasks.named<KotlinJvmCompile>("compileKotlin") {
 	}
 }
 
-kotlin.jvmToolchain(25)
+kotlin.jvmToolchain(21)
 
 tasks.withType<AbstractArchiveTask>().configureEach {
 	isPreserveFileTimestamps = false
