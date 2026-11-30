@@ -21,16 +21,16 @@ dependencies {
 	implementation(project(":common"))
 
 	// Platform
-	compileOnly("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
-	kapt("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
+	compileOnly("com.velocitypowered:velocity-api:4.3.1")
+	kapt("com.velocitypowered:velocity-api:4.3.1")
 
 	compileOnly("net.luckperms:api:5.5")
 
 	// Included Dependencies
 	implementation("co.aikar:acf-velocity:0.5.1-SNAPSHOT")
-	implementation("net.dv8tion:JDA:5.6.1")
-	implementation("net.kyori:adventure-text-logger-slf4j:4.24.0")
-	implementation("dev.vankka:mcdiscordreserializer:4.3.0")
+	implementation("net.dv8tion:JDA:6.7.0")
+	implementation("net.kyori:adventure-text-logger-slf4j:5.2.0")
+	implementation("dev.vankka:mcdiscordreserializer:5.0.0")
 }
 
 tasks.build { dependsOn("shadowJar") }
@@ -42,7 +42,7 @@ tasks.named<KotlinJvmCompile>("compileKotlin") {
 	}
 }
 
-kotlin.jvmToolchain(21)
+kotlin.jvmToolchain(25)
 
 tasks.withType<AbstractArchiveTask>().configureEach {
 	isPreserveFileTimestamps = false
