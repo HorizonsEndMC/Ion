@@ -398,12 +398,12 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		val x = destinationPos.x
 		val z = destinationPos.z
 
-		if (otherPlayerStarship != null) {
+		if (otherPlayerStarship != null && otherPlayerStarship.isJumpBeaconOn) {
 			// Jump beacon jump
 			jumpFieldGeneratorCooldown.tryExec(sender) {
 				tryJump(
 					starship, x, z, destinationPos.bukkitWorld(), maxRange, sender, hyperdriveTier,
-					beaconTarget = if (otherPlayerStarship.isJumpBeaconOn) otherPlayer else null
+					beaconTarget = otherPlayer
 				)
 			}
 		} else {
