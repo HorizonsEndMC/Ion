@@ -62,8 +62,8 @@ dependencies {
 	//implementation("net.megavex:scoreboard-library-modern:$scoreboardLibraryVersion:mojmap")
 
     implementation("org.jgrapht:jgrapht-core:1.5.3")
-	implementation("dev.vankka:mcdiscordreserializer:4.4.0")
-	implementation("org.apache.commons:commons-collections4:4.5.0")
+	implementation("dev.vankka:mcdiscordreserializer:5.0.0")
+	implementation("org.apache.commons:commons-collections4:4.6.0")
 
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.16.3")
@@ -80,7 +80,7 @@ tasks.named<KotlinJvmCompile>("compileKotlin") {
 
 paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.MOJANG_PRODUCTION
 
-kotlin.jvmToolchain(21)
+kotlin.jvmToolchain(25)
 
 tasks.withType<AbstractArchiveTask>().configureEach {
 	isPreserveFileTimestamps = false
