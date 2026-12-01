@@ -445,10 +445,16 @@ object PilotedStarships : IonServerComponent() {
 					}
 				}
 
-				if (hasInvalidReactor(activePlayerStarship)) {
-					player.userError("A reactor is damaged or not fully contained in the detected ship.")
-					DeactivatedPlayerStarships.deactivateAsync(activePlayerStarship)
-					return@activateAsync
+				// A detected reactor sign does not guarantee its full shape was detected as part of this ship.
+				for (reactor in activePlayerStarship.subsystems.filterIsInstance<SupercapitalReactorSubsystem<*>>()) {
+					val (x, y, z) = reactor.pos
+					val sign = getBlockIfLoaded(activePlayerStarship.world, x, y, z)?.getState(false) as? Sign
+
+					if (sign == null || !reactor.multiblock.isDetectedWithShip(sign, activePlayerStarship)) {
+						player.userError("A reactor is not fully contained in the detected ship.")
+						DeactivatedPlayerStarships.deactivateAsync(activePlayerStarship)
+						return@activateAsync
+					}
 				}
 
 				// Check forbidden subsystems
@@ -528,20 +534,6 @@ object PilotedStarships : IonServerComponent() {
 		return true
 	}
 
-	private fun hasInvalidReactor(starship: ActiveControlledStarship): Boolean =
-		starship.subsystems
-			.filterIsInstance<SupercapitalReactorSubsystem<*>>()
-			.any { reactor ->
-				!starship.contains(reactor.pos.x, reactor.pos.y, reactor.pos.z) ||
-					(getBlockIfLoaded(starship.world, reactor.pos.x, reactor.pos.y, reactor.pos.z)?.state as? Sign)?.let { sign ->
-						// Callback checks that each reactor block is within the detected ship.
-						// (function also checks if the derived structure is intact)
-						reactor.multiblock.isStructureIntactWithin(sign) { location ->
-							starship.contains(location.x, location.y, location.z)
-						}
-					} != true
-				}
-
 	fun tryRelease(starship: ActiveControlledStarship, bypassCombatTag: Boolean = false): Boolean {
 		val controller = starship.controller
 
@@ -558,11 +550,8 @@ object PilotedStarships : IonServerComponent() {
 
 		if (oldController is PlayerController) {
 			val player = oldController.player
-			val verifyRelease = player.getSettingOrThrow(PlayerSettings::releaseTouchVerification)
-			val touching = verifyRelease && starship.isTouchingExternalBlock()
-			val reactorNeedsRepair =
-				!starship.world.ion.hasFlag(WorldFlag.NO_SUPERCAPITAL_REQUIREMENTS) &&
-				hasInvalidReactor(starship)
+			val touching = player.getSettingOrThrow(PlayerSettings::releaseTouchVerification) &&
+				starship.isTouchingExternalBlock()
 
 			// A touching ship in a protected safezone may not release or unpilot, including while combat tagged.
 			if (touching && ProtectionListener.isProtectedCity(player.location)) {
@@ -580,15 +569,9 @@ object PilotedStarships : IonServerComponent() {
 				return false
 			}
 
-			if ((touching || reactorNeedsRepair) && !hasConfirmedRelease(player, starship)) {
-				val reason = if (reactorNeedsRepair) {
-					"The ship doesn't have required intact reactors detected. Piloting"
-				} else {
-					"The ship is touching something nearby. Redetection"
-				}
-
+			if (touching && !hasConfirmedRelease(player, starship)) {
 				player.userError(
-					"$reason here may not work. Attempt to release again within 5 seconds to confirm your release"
+					"The ship is touching something nearby so redetection here may not work. Attempt to release again within 5 seconds to confirm your release"
 				)
 				return false
 			}

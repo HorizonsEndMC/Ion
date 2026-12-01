@@ -4,7 +4,8 @@ import net.horizonsend.ion.common.utils.text.plainText
 import net.horizonsend.ion.server.features.multiblock.Multiblock
 import net.horizonsend.ion.server.features.multiblock.shape.MultiblockShape
 import net.horizonsend.ion.server.features.multiblock.type.DisplayNameMultilblock
-import net.horizonsend.ion.server.miscellaneous.utils.coordinates.Vec3i
+import net.horizonsend.ion.server.features.starship.Starship
+import net.horizonsend.ion.server.miscellaneous.utils.getBlockTypeSafe
 import net.horizonsend.ion.server.miscellaneous.utils.getFacing
 import org.bukkit.block.Sign
 import org.bukkit.block.sign.Side
@@ -14,11 +15,14 @@ abstract class AbstractReactorCore(val core: MultiblockShape.RequirementBuilder.
 		return super.matchesUndetectedSign(sign) || sign.getSide(Side.FRONT).line(0).plainText().equals("[reactor]", ignoreCase = true)
 	}
 
-	fun isStructureIntactWithin(sign: Sign, isLocationWithin: (Vec3i) -> Boolean): Boolean {
+	fun isDetectedWithShip(sign: Sign, starship: Starship): Boolean {
 		val inward = sign.getFacing().oppositeFace
 		val origin = getOriginLocation(sign)
 
-		return shape.getLocations(inward).all { isLocationWithin(origin + it) } && signMatchesStructure(sign)
+		return shape.getLocations(inward).all { offset ->
+			val (x, y, z) = origin + offset
+			starship.contains(x, y, z) || getBlockTypeSafe(starship.world, x, y, z)?.isAir == true
+		}
 	}
 
 	override fun MultiblockShape.buildStructure() {
