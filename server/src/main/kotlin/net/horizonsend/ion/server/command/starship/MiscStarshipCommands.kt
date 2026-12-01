@@ -175,6 +175,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 	@CommandAlias("unpilot")
 	fun onUnpilot(sender: Player) {
 		val starship = getStarshipPiloting(sender)
+		failIf(Hyperspace.isMoving(starship)) { "Cannot unpilot while in hyperspace!" }
 		if (!PilotedStarships.unpilot(starship, true)) {
 			sender.userError("Failed to unpilot ship")
 			return
