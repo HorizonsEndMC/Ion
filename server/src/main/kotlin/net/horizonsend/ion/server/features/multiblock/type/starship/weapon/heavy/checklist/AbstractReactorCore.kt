@@ -15,6 +15,7 @@ abstract class AbstractReactorCore(val core: MultiblockShape.RequirementBuilder.
 		return super.matchesUndetectedSign(sign) || sign.getSide(Side.FRONT).line(0).plainText().equals("[reactor]", ignoreCase = true)
 	}
 
+	// Used in Piloting checks to see if the reactor core is detected with the ship
 	fun isDetectedWithShip(sign: Sign, starship: Starship): Boolean {
 		val inward = sign.getFacing().oppositeFace
 		val origin = getOriginLocation(sign)
