@@ -878,7 +878,7 @@ enum class StarshipType(
 		icon = SidebarIcon.DREADNOUGHT_ICON.text,
 		minSize = 32000,
 		maxSize = 48000,
-		minLevel = 100,
+		minLevel = 1000,
 		containerPercent = 0.015,
 		crateLimitMultiplier = 0.5,
 		menuItemRaw = { net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.STEEL_ASSEMBLY.getValue().constructItemStack() },
