@@ -58,6 +58,8 @@ data class PlayerSettings(
 	var showItemSearchItem: Boolean = true,
 	var protectionMessagesEnabled: Boolean = true,
 	var useAlternateDCCruise: Boolean = false,
+	var cruiseControlMovementMode: Int = 0,
+	var cruiseControlVariableSpeedHotbar: Boolean = false,
 	var dcRefreshRate: Int = -1,
 	var enableAdditionalSounds: Boolean = true,
 	var soundCruiseIndicator: Int = 0,
@@ -100,8 +102,14 @@ data class PlayerSettings(
 	var fleetStatus: Boolean = true,
 	var chestShopDisplays: Boolean = true,
 	var miningLaserEffectLevel: Int = 3,
+	var doLightUpdates: Boolean = true,
+	var commandBurst: Int = 0,
+	var gaussCannons: Int = 0,
+	var autoCannons: Int = 0,
+
 	var hudIconStarships: Boolean = true,
 	var hudIconSize: Int = 5,
+	var miningLasersTrackCursor: Boolean = false,
 ) : DbObject {
 	companion object : DbObjectCompanion<PlayerSettings, StringId<PlayerSettings>>(PlayerSettings::class, setup = {}) {
 		const val MAX_CONTACTS_DISTANCE = 2500

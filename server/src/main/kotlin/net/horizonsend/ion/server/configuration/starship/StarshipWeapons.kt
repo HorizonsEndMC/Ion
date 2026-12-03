@@ -258,8 +258,8 @@ data class HeavyNeutralizerBalancing(
 
 	@Serializable
 	data class HeavyNeutralizerProjectileBalancing(
-		override var range: Double = 200.0,
-		override var speed: Double = 65.0,
+		override var range: Double = 220.0,
+		override var speed: Double = 68.0,
 		override var explosionPower: Float = 10f,
 		override var starshipShieldDamageMultiplier: Double = 6.0,
 		override var areaShieldDamageMultiplier: Double = 2.0,
@@ -267,7 +267,7 @@ data class HeavyNeutralizerBalancing(
 		override var particleThickness: Double = 1.0,
 		override var maxDegrees: Double = 145.0,
 		override var detonationRange: Double = 2.25,
-		override var turnRate: Double = 0.67,
+		override var turnRate: Double = 0.68,
 		override var acceleration: Double = 10.0,
 		override val fireSoundNear: SoundInfo = SoundInfo("horizonsend:starship.weapon.neutralizer.shoot.near", volume = 1f, source = Sound.Source.PLAYER),
 		override val fireSoundFar: SoundInfo = SoundInfo("horizonsend:starship.weapon.neutralizer.shoot.far", volume = 1f, source = Sound.Source.PLAYER),
@@ -483,7 +483,7 @@ data class WebifierBalancing(
 		override val entityDamage: EntityDamage = RegularDamage(10.0),
 		override val fireSoundNear: SoundInfo = SoundInfo("horizonsend:starship.weapon.webifier.shoot.near", volume = 1f, source = Sound.Source.PLAYER),
 		override val fireSoundFar: SoundInfo = SoundInfo("horizonsend:starship.weapon.webifier.shoot.far", volume = 1f, source = Sound.Source.PLAYER),
-		override var effectStrength: Double = 0.45,
+		override var effectStrength: Double = 0.40,
 		override var effectDurationMillis: Long = TimeUnit.SECONDS.toMillis(4L),
 		override var maxDegrees: Double = 210.0,
 		override var detonationRange: Double = 2.25,
@@ -565,7 +565,7 @@ data class EMPMissileBalancing(
 		override var turnRate: Double = 1.0,
 		override var acceleration: Double = 10.0,
 		override var particleThickness: Double = 0.1,
-		override var effectStrength: Double = 0.10,
+		override var effectStrength: Double = 0.15,
 		override var effectDurationMillis: Long = TimeUnit.SECONDS.toMillis(10L),
 	) : StarshipProjectileBalancing, StarshipTrackingProjectileBalancing, StarshipStatusEffectProjectileBalancing {
 		@Transient
@@ -848,8 +848,8 @@ data class HeavyTurretBalancing(
 	data class HeavyTurretProjectileBalancing(
         override var range: Double = 400.0,
         override var speed: Double = 95.0,
-        override var explosionPower: Float = 3.5f,
-        override var starshipShieldDamageMultiplier: Double = 3.25,
+        override var explosionPower: Float = 2.975f,
+        override var starshipShieldDamageMultiplier: Double = 2.7625,
         override var areaShieldDamageMultiplier: Double = 1.0,
         override val entityDamage: EntityDamage = RegularDamage(10.0),
 		override val fireSoundNear: SoundInfo = SoundInfo("horizonsend:starship.weapon.heavy_turret.shoot.near", volume = 1f, source = Sound.Source.PLAYER),
@@ -912,8 +912,8 @@ data class AssaultTurretBalancing(
 	@Serializable
 	data class AssaultTurretProjectileBalancing(
 		override var range: Double = 500.0,
-		override var speed: Double = 105.0,
-		override var explosionPower: Float = 4.5f,
+		override var speed: Double = 107.5,
+		override var explosionPower: Float = 5.0f,
 		override var starshipShieldDamageMultiplier: Double = 6.0,
 		override var areaShieldDamageMultiplier: Double = 1.0,
 		override val entityDamage: EntityDamage = RegularDamage(10.0),
@@ -1040,7 +1040,7 @@ data class IonTurretBalancing(
 	@Serializable
 	data class IonTurretProjectileBalancing(
 		override var range: Double = 400.0,
-		override var speed: Double = 77.5,
+		override var speed: Double = 80.0,
 		override var explosionPower: Float = 3f,
 		override var starshipShieldDamageMultiplier: Double = 3.7,
 		override var areaShieldDamageMultiplier: Double = 100.0,
@@ -1135,8 +1135,8 @@ data class ScramblerBalancing(
 
 	override var convergeDistance: Double = 16.0,
 	override var projectileSpawnDistance: Int = 3,
-	override var angleRadiansHorizontal: Double = 180.0,
-	override var angleRadiansVertical: Double = 180.0,
+	override var angleRadiansHorizontal: Double = 150.0,
+	override var angleRadiansVertical: Double = 150.0,
 
 	override val projectile: ScramblerProjectileBalancing = ScramblerProjectileBalancing()
 ) : StarshipCannonWeaponBalancing<ScramblerBalancing.ScramblerProjectileBalancing> {

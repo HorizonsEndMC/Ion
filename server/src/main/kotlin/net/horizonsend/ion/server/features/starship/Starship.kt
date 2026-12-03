@@ -12,6 +12,7 @@ import net.horizonsend.ion.common.extensions.information
 import net.horizonsend.ion.common.extensions.informationAction
 import net.horizonsend.ion.common.extensions.serverError
 import net.horizonsend.ion.common.extensions.success
+import net.horizonsend.ion.common.extensions.userError
 import net.horizonsend.ion.common.extensions.userErrorAction
 import net.horizonsend.ion.common.utils.miscellaneous.d
 import net.horizonsend.ion.common.utils.miscellaneous.squared
@@ -46,12 +47,15 @@ import net.horizonsend.ion.server.features.starship.control.controllers.player.U
 import net.horizonsend.ion.server.features.starship.control.input.AIDirectControlInput
 import net.horizonsend.ion.server.features.starship.control.input.AIShiftFlightInput
 import net.horizonsend.ion.server.features.starship.control.input.PlayerDirectControlInput
+import net.horizonsend.ion.server.features.starship.control.input.PlayerDirectCruiseControlInput
 import net.horizonsend.ion.server.features.starship.control.input.PlayerShiftFlightInput
+import net.horizonsend.ion.server.features.starship.control.movement.CruiseData
 import net.horizonsend.ion.server.features.starship.control.movement.DirectControlHandler
+import net.horizonsend.ion.server.features.starship.control.movement.DirectCruiseControlHandler
 import net.horizonsend.ion.server.features.starship.control.movement.ShiftFlightHandler
 import net.horizonsend.ion.server.features.starship.control.movement.StarshipControl
 import net.horizonsend.ion.server.features.starship.control.movement.StarshipCruising
-import net.horizonsend.ion.server.features.starship.control.signs.map.DisplayMap
+import net.horizonsend.ion.server.features.starship.control.signs.display.Display
 import net.horizonsend.ion.server.features.starship.damager.Damager
 import net.horizonsend.ion.server.features.starship.event.movement.StarshipMoveEvent
 import net.horizonsend.ion.server.features.starship.event.movement.StarshipRotateEvent
@@ -170,6 +174,9 @@ class Starship(
 	val carriedShips: MutableMap<StarshipData, LongOpenHashSet> = carriedShips.toMutableMap()
 	val statusEffects: MutableMap<StarshipStatusEffectType, MutableList<StarshipStatusEffect>> = mutableMapOf()
 
+	var cruiseTickCount = 0
+	var moveThisShipThisTick = false
+
 	var world: World = data.bukkitWorld()
 		set(value) {
 			ActiveStarships.updateWorld(this, field, value)
@@ -184,13 +191,19 @@ class Starship(
 		shiftKinematicEstimator.removeData()
 		cruiseKinematicEstimator.removeData()
 
+		cruiseTickCount+=1
+		if(cruiseTickCount.toDouble() == 20*StarshipCruising.SECONDS_PER_CRUISE){
+			cruiseTickCount = 0
+			moveThisShipThisTick = true
+		}
+
 		if (forecastEnabled) {
 			displayForecast(this)
 		}
 		if (statsEnabled) {
 			logStatistics(this)
 		}
-		displayMaps.forEach { it.tick() }
+		displays.forEach { it.tick() }
 	}
 
 	/** Called when a starship is removed. Any cleanup logic should be done here. */
@@ -375,10 +388,14 @@ class Starship(
 	//endregion
 
 	//region Movement
-	var cruiseData = StarshipCruising.CruiseData(this)
+	var cruiseData = CruiseData(this)
 	var lastBlockedTime: Long = 0
 	val manualMoveCooldownMillis: Long = (cbrt(initialBlockCount.toDouble()) * 40).toLong()
 	var speedLimit = -1
+
+	//direct cruise, cruise speedup (brings direct cruise in line with shift fly speed in certain situations).
+	var directCruiseSpeedAddition: Double = 0.0
+
 	// manual move is sneak/direct control
 	var lastManualMove = System.nanoTime() / 1_000_000
 
@@ -462,15 +479,28 @@ class Starship(
 		return controller.movementHandler is DirectControlHandler
 	}
 
+	val isDirectCruiseControlEnable: Boolean get(){
+		return controller.movementHandler is DirectCruiseControlHandler
+	}
+
 	var directControlCenter: Location? = null
 
 	// Stored on starship so it can't be reset by switching to dc and back
-	val initialDirectControlCooldown get() = 300L + ((initialBlockCount / 700)/*.coerceAtLeast(1)*/) * 30
+	val initialDirectControlCooldown get() = 300L + ((initialBlockCount / 700)/*.coerceAtLeast(1)*/) * 60
 	var directControlCooldown = initialDirectControlCooldown
+	//new cooldown formula divided by old cooldown formula gives us a corrective factor dependent on block-count & slot speed.
+	//This yields us the factor to multiply by to yield the same speed.
+	fun correctiveFactorForDirectControlSpeed(slot: Double) = (300.0 + 60.0*(initialBlockCount/700)-8.0*slot)/((300.0 + 30.0*(initialBlockCount/700)-8.0*slot))
 
 	fun setDirectControlEnabled(enabled: Boolean) {
 		if (enabled && StarshipCruising.isCruising(this)) {
 			this.userErrorAction("Direct Control cannot be enabled while cruising")
+			return
+		}
+		if (this.initialBlockCount > 12501){
+			this.userErrorAction(
+				"Only ships of size 12500 or less can use direct control"
+			)
 			return
 		}
 		when (controller) {
@@ -483,6 +513,22 @@ class Starship(
 				val controller = controller as AIController
 				if (enabled) controller.movementHandler = DirectControlHandler(controller, AIDirectControlInput(controller)) else
 					controller.movementHandler = ShiftFlightHandler(controller, AIShiftFlightInput(controller))
+			}
+			else -> return
+		}
+	}
+
+	fun setDirectCruiseControlEnabled(enabled: Boolean){
+		if (enabled && this.isDirectControlEnabled) {
+			this.userErrorAction("Direct Cruise Control cannot be enabled while Direct Control is activated")
+			return
+		}
+		when (controller) {
+			is ActivePlayerController -> {
+				val controller = controller as ActivePlayerController
+				if (enabled) controller.movementHandler =
+					DirectCruiseControlHandler(controller, PlayerDirectCruiseControlInput(controller)) else
+					controller.movementHandler = ShiftFlightHandler(controller, PlayerShiftFlightInput(controller))
 			}
 			else -> return
 		}
@@ -511,7 +557,7 @@ class Starship(
 	val fuelTanks = LinkedList<FuelTankSubsystem>()
 	val customTurrets = LinkedList<CustomTurretSubsystem>()
 	val commandBursts = LinkedList<AbstractCommandBurstSubsystem<*>>()
-	val displayMaps = LinkedList<DisplayMap>()
+	val displays = LinkedList<Display>()
 
 	val shieldBars = mutableMapOf<String, BossBar>()
 
@@ -575,6 +621,21 @@ class Starship(
 
 	fun setIsDisrupting(otherStarship: Starship?) {
 		Tasks.checkMainThread()
+
+		if (otherStarship == this) {
+			userError("Cannot disrupt your own ship!")
+			return
+		}
+		//if (starship.disruptorTarget == targetStarship) fail { "Already disrupting that target!" }
+		if (this.isInterdicting) {
+			userError("Cannot interdict and disrupt at the same time!")
+			return
+		}
+
+		if (Interdiction.findDisruptor(this) == null){
+			userError("Intact Disruptor not found!")
+			return
+		}
 
 		if (otherStarship == null) {
 			disruptorTarget = null

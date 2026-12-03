@@ -83,7 +83,7 @@ class DirectControlHandler(controller: Controller, override val input: DirectCon
 
 		// The starship's direction
 		val direction = starship.getTargetForward()
-        val oversizeModifier = if (starship.initialBlockCount > StarshipType.DESTROYER.maxSize) 0.5 else 1.0
+        val oversizeModifier = if (starship.initialBlockCount > StarshipType.ASSAULT_DESTROYER.maxSize) 0.5 else 1.0
 		val speedModifier = starship.getStrongestActiveStatusEffectFromType(StarshipStatusEffectTypes.DIRECT_CONTROL_SPEED)?.strength ?: 0.0
 		val slowModifier = starship.getStrongestActiveStatusEffectFromType(StarshipStatusEffectTypes.DIRECT_CONTROL_SLOW)?.strength ?: 0.0
 		/*
@@ -94,12 +94,10 @@ class DirectControlHandler(controller: Controller, override val input: DirectCon
 			} else 0.0
 		} ?: 0.0
 		 */
-		val targetSpeed = if (starship.type.tech2) {
-			(calculateSpeed(data.selectedSpeed) * (1 + speedModifier) * (1 - slowModifier) * 1.15) * oversizeModifier /*+ nationDirectControlModifier*/
-		} else {
-			(calculateSpeed(data.selectedSpeed) * (1 + speedModifier) * (1 - slowModifier)) * oversizeModifier /*+ nationDirectControlModifier*/
-		}
+		var targetSpeed = (calculateSpeed(data.selectedSpeed) * (1 + speedModifier) * (1 - slowModifier)) * oversizeModifier /*+ nationDirectControlModifier*/
 
+		targetSpeed *= starship.type.balancing.directControlSpeedMultiplier
+		targetSpeed *= starship.correctiveFactorForDirectControlSpeed(data.selectedSpeed)
 		if (data.isBoosting) {
 			// Initialize forward movement
 			dx += (targetSpeed * direction.modX * 2).roundToInt()

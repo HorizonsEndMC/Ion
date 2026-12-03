@@ -166,7 +166,7 @@ enum class StarshipType(
 		disallowedWorldFlags = setOf(WorldFlag.PLANET_SIEGE_WORLD),
 	),
 	RECON_STARFIGHTER(
-		displayName = "Recon Fighter",
+		displayName = "Recon Craft",
 		needsFuel = false,
 		tech2 = true,
 		icon = SidebarIcon.STARFIGHTER_ICON.text,
@@ -765,7 +765,7 @@ enum class StarshipType(
 		displayName = "Battlecruiser",
 		needsFuel = true,
 		tech2 = false,
-		icon = SidebarIcon.BATTLECRUISER_ICON.text,
+		icon = SidebarIcon.BATTLESHIP_ICON.text,
 		minSize = 16000,
 		maxSize = 20000,
 		minLevel = 80,

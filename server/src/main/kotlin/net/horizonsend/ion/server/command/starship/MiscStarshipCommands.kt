@@ -139,6 +139,25 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 			all
 		}
 
+		manager.commandCompletions.registerAsyncCompletion("jumpPlayerDestinations") { context ->
+			val player = context.player
+			val destinations = linkedSetOf<String>()
+
+			val playerNation = PlayerCache[player].nationOid
+			if (playerNation != null) {
+				Bukkit.getOnlinePlayers()
+					.filter { other -> other != player && PlayerCache[other].nationOid == playerNation }
+					.mapTo(destinations) { it.name }
+			}
+
+			Fleets.findByMember(player)?.playerMembers()
+				?.mapNotNull { uuid -> Bukkit.getPlayer(uuid) }
+				?.filter { other -> other != player }
+				?.mapTo(destinations) { it.name }
+
+			destinations.toList()
+		}
+
 		manager.commandCompletions.setDefaultCompletion("autoTurretTargets", AutoTurretTargeting.AutoTurretTarget::class.java)
 
 		manager.commandCompletions.registerAsyncCompletion("nodes") { context ->
@@ -252,8 +271,8 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@CommandAlias("jump")
-	@CommandCompletion("auto|@planetsInWorld|@hyperspaceGatesInWorld|@bookmarks|@spaceWorlds|@onlineNationMembers")
-	@Description("Jump to a set of coordinates, a hyperspace beacon, a planet, another system or a member of your nation")
+	@CommandCompletion("auto|@planetsInWorld|@hyperspaceGatesInWorld|@bookmarks|@jumpPlayerDestinations")
+	@Description("Jump to coordinates, a hyperspace beacon, a planet, or an online fleet or nation member")
 	fun onJump(sender: Player, destination: String, @Optional hyperdriveTier: Int?) {
 		val separated = destination.split(",")
 		if (separated.size == 2 && separated.all { runCatching { it.toInt() }.isSuccess }) {
@@ -295,7 +314,12 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		}
 
 		val otherPlayer = Bukkit.getPlayer(destination)
+		val senderFleet = Fleets.findByMember(sender)
 		val otherFleet = if (otherPlayer != null) Fleets.findByMember(otherPlayer) else null
+		val senderNation = PlayerCache[sender].nationOid
+		val isAccessiblePlayerDestination = otherPlayer != null &&
+			((senderFleet != null && otherFleet == senderFleet) ||
+				(senderNation != null && PlayerCache[otherPlayer].nationOid == senderNation))
 
 		val destinationPos = Space.getPlanet(destination)?.let {
 			// Check if the destination is a planet
@@ -321,8 +345,8 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 				it.y,
 				it.z
 			)
-		} ?: if (otherPlayer != null && otherFleet != null && otherFleet == Fleets.findByMember(sender)) {
-			// Check if the destination is a fleet member
+		} ?: if (isAccessiblePlayerDestination) {
+			// Check if the destination is an online fleet or nation member
 			otherPlayer.location.let {
 				Pos(it.world.name, it.x.toInt(), it.y.toInt(), it.z.toInt())
 			}
@@ -430,19 +454,10 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		}
 
 		val targetStarship = ActiveStarships.getByIdentifier(identifier)
-		if (targetStarship == starship) fail { "Cannot disrupt your own ship!" }
-		//if (starship.disruptorTarget == targetStarship) fail { "Already disrupting that target!" }
-		if (starship.isInterdicting) fail { "Cannot interdict and disrupt at the same time!" }
 
-
-		Interdiction.findDisruptor(starship) ?: fail { "Intact Disruptor not found!" }
-		/*
-		If there is no target starship, we pretend to the player that their disruption went through.
-		This is so they cannot figure out if a player is piloting a ship.
-		 */
-		if (targetStarship == null){
-			starship.onlinePassengers.forEach { player -> player.success("Disruptor enabled on target Starship!") }
-			starship.disruptorTarget = null
+		//only allow disruptions to ships within your interdiction range, in the same world, and only if its an actual ship
+		if (targetStarship == null || starship.world != targetStarship.world || starship.centerOfMass.distance(targetStarship.centerOfMass) > starship.interdictionRange) {
+			starship.setIsDisrupting(null)
 			return
 		}
 
@@ -579,7 +594,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		val origin: Vector = starship.centerOfMass.toVector()
 		val distance: Double = distance(origin.x, 0.0, origin.z, x1.toDouble(), 0.0, z1.toDouble())
 
-		if (distance > maxRange) {
+		if (distance > maxRange && destinationWorld == starship.world) {
 			val (normalizedX, _, normalizedZ) = normalize(x1 - origin.x, 0.0, z1 - origin.z)
 			x1 = (normalizedX * maxRange + origin.x).roundToInt()
 			z1 = (normalizedZ * maxRange + origin.z).roundToInt()
@@ -721,17 +736,16 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		failIf(!starship.isDirectControlEnabled && !isHoldingController(sender)) {
 			"You need to hold a starship controller to enable direct control"
 		}
-		/*
-		if (starship.initialBlockCount > StarshipType.DESTROYER.maxSize) {
-			sender.serverError(
-				"Only ships of size ${StarshipType.DESTROYER.maxSize} or less can use direct control, " +
-					"this is mostly a performance thing, and will probably change in the future."
-			)
-			return
-		}
-		 */
 
 		starship.setDirectControlEnabled(!starship.isDirectControlEnabled)
+	}
+
+	@CommandAlias("cruisecontrol|cc|CC")
+	@Suppress("unused")
+	fun onCruiseControl(sender: Player){
+		val starship = getStarshipPiloting(sender)
+
+		starship.setDirectCruiseControlEnabled(!starship.isDirectCruiseControlEnable)
 	}
 
 	@Suppress("unused")

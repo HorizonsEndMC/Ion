@@ -1,4 +1,4 @@
-package net.horizonsend.ion.server.features.starship.control.signs.map
+package net.horizonsend.ion.server.features.starship.control.signs.display
 
 import net.horizonsend.ion.common.database.cache.BookmarkCache
 import net.horizonsend.ion.common.database.schema.misc.Bookmark
@@ -13,12 +13,18 @@ import net.horizonsend.ion.server.features.space.body.CelestialBody
 import net.horizonsend.ion.server.features.space.body.planet.CachedPlanet
 import net.horizonsend.ion.server.features.starship.Starship
 import net.horizonsend.ion.server.features.starship.fleet.Fleets
+import net.horizonsend.ion.server.miscellaneous.registrations.persistence.NamespacedKeys
 import net.horizonsend.ion.server.miscellaneous.utils.slPlayerId
 import net.kyori.adventure.text.Component
+import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.block.BlockFace
+import org.bukkit.block.Sign
+import org.bukkit.persistence.PersistentDataType
 import org.bukkit.util.Transformation
 import org.bukkit.util.Vector
+import org.joml.Vector3d
+import org.joml.Vector3f
 import kotlin.math.pow
 
 //All of these are stored under the font Special
@@ -59,30 +65,30 @@ fun celestialBodyLocalMapScale(body: CelestialBody, displayMap: DisplayMap) = wh
 fun shipsInRange(maxDistance: Double, sourceShip: Starship): List<Starship> {
 	return (if (sourceShip.playerPilot != null) {
 		(Fleets.findByMember(sourceShip.playerPilot!!)?.getJointContacts() ?: sourceShip.getContacts())
-			.filter { it.centerOfMass.distance(sourceShip.centerOfMass) < maxDistance/2.0 }
+			.filter { it.centerOfMass.distance(sourceShip.centerOfMass) < maxDistance/2.0 }.filter { it.world == sourceShip.world }
 	} else sourceShip.getContacts()).filter { it.centerOfMass.distance(sourceShip.centerOfMass) < maxDistance/2.0 }
 }
 
-fun celestialBodiesInRange(displayMap: DisplayMap, maxDistance: Double, source: Vector, world: World) : List<CelestialBody>{
+fun celestialBodiesInRange(maxDistance: Double, source: Vector, world: World) : List<CelestialBody>{
 	return Space.getAllCelestialBodies().filter {
 		it.spaceWorld == world && it.location.toVector().distance(source) <= maxDistance/2.0
 	}
 }
 
-fun starsInRange(displayMap: DisplayMap, maxDistance: Double, source: Vector, world: World) : List<CachedStar>{
+fun starsInRange(maxDistance: Double, source: Vector, world: World) : List<CachedStar>{
 	return Space.getStars().filter {
 		it.spaceWorld == world && it.location.toVector().distance(source) <= maxDistance/2.0
 	}
 }
 
-fun planetInRange(displayMap: DisplayMap, maxDistance: Double, source: Vector, world: World) : List<CachedPlanet> {
+fun planetInRange(maxDistance: Double, source: Vector, world: World) : List<CachedPlanet> {
 	return Space.getAllPlanets().filter {
 			it.spaceWorld == world && it.location.toVector()
 				.distance(source) <= maxDistance/2.0
 	}
 }
 
-fun beaconsInRange(displayMap: DisplayMap, maxDistance: Double, centerOfMass: Vector, world: World): List<ServerConfiguration.HyperspaceBeacon> {
+fun beaconsInRange(maxDistance: Double, centerOfMass: Vector, world: World): List<ServerConfiguration.HyperspaceBeacon> {
 	return ConfigurationFiles.serverConfiguration().beacons.filter {
 		it.spaceLocation.bukkitWorld() == world &&
 			it.spaceLocation.toLocation().toVector()
@@ -103,3 +109,4 @@ fun Bookmark.toVector() = Vector(x.toDouble(), y.toDouble(), z.toDouble())
 fun Transformation.clone(): Transformation =
 	Transformation(this.translation, this.leftRotation, this.scale, this.rightRotation)
 
+fun Vector3d.toVector3f() = Vector3f(this.x().toFloat(), this.y().toFloat(), this.z().toFloat())

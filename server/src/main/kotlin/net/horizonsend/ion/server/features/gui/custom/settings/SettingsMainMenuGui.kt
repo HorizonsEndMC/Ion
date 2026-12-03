@@ -13,7 +13,8 @@ import net.horizonsend.ion.server.features.gui.custom.settings.commands.SoundSet
 import net.horizonsend.ion.server.features.sidebar.MainSidebar
 import net.horizonsend.ion.server.features.sidebar.tasks.ContactsSidebar.ContactsColoring
 import net.horizonsend.ion.server.features.sidebar.tasks.ContactsSidebar.ContactsSorting
-import net.horizonsend.ion.server.features.starship.control.input.PlayerDirectControlInput
+import net.horizonsend.ion.server.features.starship.control.input.CruiseControlMovementMode
+import net.horizonsend.ion.server.features.starship.control.input.PlayerInput
 import net.horizonsend.ion.server.miscellaneous.AudioRange
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.text
@@ -31,6 +32,8 @@ class SettingsMainMenuGui(player: Player) : SettingsPageGui(player, "Settings") 
     override val buttonsList = listOf(
 		createSettingsPage(player, "Control Settings",
 			DBCachedBooleanToggle(text("DC Overrides Cruise"), "", GuiItem.GUNSHIP, false, PlayerSettings::useAlternateDCCruise),
+			DBCachedEnumCycle(CruiseControlMovementMode::class.java, text("/CC Movement Mode"), "HOLD = hold to move. LOCK latches direction when tapping W, A, or D; S cancels lock.", GuiItem.GUNSHIP, 0, PlayerSettings::cruiseControlMovementMode),
+			DBCachedBooleanToggle(text("/CC Speed Bar"), "Selects cruise speed with hotbar slots 1-9. Only applies when Cruise Control Movement Mode is LOCK.", GuiItem.GUNSHIP, false, PlayerSettings::cruiseControlVariableSpeedHotbar),
 			DBCachedIntegerInput(-1,1_000_000, text("DC Refresh Rate"),
 				"\"How frequently DC responds to your movement and teleports you, a value of -1 means that refresh is entirely ping driven. High values means more forging feedback but less responsive", GuiItem.GUNSHIP, -1, PlayerSettings::dcRefreshRate),
 			DBCachedBooleanToggle(text("Enable Floating While DC"), "Enabling this setting allows your character to float while in DC for a smoother experience.", GuiItem.LIST, true, PlayerSettings::floatWhileDc),
@@ -38,7 +41,9 @@ class SettingsMainMenuGui(player: Player) : SettingsPageGui(player, "Settings") 
 			DBCachedBooleanToggle(text("Toggle DC Speed Boost Key"), "Enabling this setting changes the DC boost key to a toggle.", GuiItem.LIST, false, PlayerSettings::toggleDcBoost),
 			DBCachedBooleanToggle(text("Switch Light/Heavy Weapon Keys"), "Switches the firing controls for light and heavy weapons.", GuiItem.LIST, false, PlayerSettings::alternateFireButtons),
 			DBCachedBooleanToggle(text("Rotate Player with the ship"), "Disables camera rotation, useful for aiming player guided missiles.", GuiItem.COMPASS_NEEDLE, true, PlayerSettings::playerRotateWithShip),
-			DBCachedEnumCycle(PlayerDirectControlInput.TertiaryButtonControl::class.java, text("Change Tertiary Control Function"), "Changes the functionality of the Tertiary Control (jumping in dc)", GuiItem.LIST, 0, PlayerSettings::tertiaryButtonControl),
+
+			DBCachedEnumCycle(PlayerInput.TertiaryButtonControl::class.java, text("Change Tertiary Control Function"), "Changes the functionality of the Tertiary Control (sprint key in dc)", GuiItem.LIST, 0, PlayerSettings::tertiaryButtonControl),
+			DBCachedBooleanToggle(text("Mining Lasers Follow Cursor"), "Enable to allow mining lasers to follow your cursor.", GuiItem.LIST, false, PlayerSettings::miningLasersTrackCursor)
 		),
 		createSettingsPage(player, "Sidebar Settings",
 			createSettingsPage(player, "Combat Timer Settings",
@@ -100,11 +105,18 @@ class SettingsMainMenuGui(player: Player) : SettingsPageGui(player, "Settings") 
 				DBCachedEnumCycle(ClientDisplayEntities.Visibility::class.java, text("Display Entities"), "Changes the visibility of display entity effects", GuiItem.LIST, 0, PlayerSettings::displayEntityVisibility),
 				DBCachedBooleanToggle(text("Toggle Alternative Shield Impact Particles"), "", GuiItem.BOOKMARK, false, PlayerSettings::useAlternateShieldHitParticle),
 				DBCachedIntegerInput(1,100, text("Flare Duration"),
-					"\"How long flares from hitting shields should last in ticks", GuiItem.BOOKMARK, 5, PlayerSettings::flareTime)
+					"\"How long flares from hitting shields should last in ticks", GuiItem.BOOKMARK, 5, PlayerSettings::flareTime),
+				DBCachedEnumCycle(DisplayOrParticle::class.java, text("Command Burst"), "Cycles the visual form Command Burst should take",
+					GuiItem.GEAR, 0, PlayerSettings::commandBurst),
+				DBCachedEnumCycle(ParticleSettings::class.java, text("Gauss Cannon"), "Cycles the visual form Gauss Cannons should take",
+					GuiItem.GEAR, 0, PlayerSettings::gaussCannons),
+				DBCachedEnumCycle(ParticleSettings::class.java, text("Auto Cannon"), "Cycles the visual form Auto Cannons should take",
+					GuiItem.GEAR, 0, PlayerSettings::autoCannons)
 			),
 			createSettingsPage(player, "Misc Settings",
 				DBCachedBooleanToggle(text("Toggle Chest Shop Visibility"), "", GuiItem.BOOKMARK, false, PlayerSettings::chestShopDisplays),
 				DBCachedIntegerInput(0, 3, text("Mining Laser Effect Level"), "", GuiItem.BOOKMARK, 3, PlayerSettings::miningLaserEffectLevel),
+				DBCachedBooleanToggle(text("Toggle Light Updates (Use fullbright mods)"), "", GuiItem.STAR, true, PlayerSettings::doLightUpdates),
 			),
 		),
 		createSettingsPage(player, "Sound Settings",
@@ -136,5 +148,18 @@ class SettingsMainMenuGui(player: Player) : SettingsPageGui(player, "Settings") 
 
 	override fun getSecondLine(player: Player): Component {
 		return Component.empty()
+	}
+	companion object {
+		enum class DisplayOrParticle{
+			PARTICLE,
+			DISPLAY,
+			BOTH
+		}
+
+		enum class ParticleSettings{
+			ALL_PARTICLES,
+			HALF_PARTICLES,
+			REDUCED_PARTICLES,
+		}
 	}
 }
