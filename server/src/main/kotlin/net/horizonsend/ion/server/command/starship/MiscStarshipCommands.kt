@@ -419,9 +419,26 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@CommandAlias("jumpbeacon")
+	@CommandCompletion("off")
 	@Description("Toggles your jump beacon")
-	fun onJumpBeaconToggle(sender: Player) {
+	fun onJumpBeaconToggle(sender: Player, @Optional state: String?) {
 		val starship: ActiveControlledStarship = getStarshipPiloting(sender)
+
+		if (state == "off") {
+			if (!starship.isJumpBeaconOn) {
+				sender.userError("Your jump beacon isn't on!")
+				return
+			}
+
+			starship.disableJumpBeacon()
+			return
+		}
+
+		if (state != null) {
+			sender.userError("Use /jumpbeacon to turn your jump beacon on or /jumpbeacon off to turn it off")
+			return
+		}
+
 		Hyperspace.findJumpBeacon(starship) ?: fail { "Intact jump Beacon not found!" }
 		for (planet in Space.getAllPlanets()) {
 			if (planet.spaceWorld != sender.world) continue

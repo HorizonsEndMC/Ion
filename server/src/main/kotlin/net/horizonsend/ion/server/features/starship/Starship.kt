@@ -663,6 +663,13 @@ class Starship(
 		}
 	}
 
+	fun disableJumpBeacon() {
+		Tasks.checkMainThread()
+
+		isJumpBeaconOn = false
+		onlinePassengers.forEach { player -> player.success("Jump Beacon Disabled") }
+	}
+
 	val disabledThrusterRatio: Double get() =
 		thrusters.count { it.lastIonTurretLimited < (System.currentTimeMillis() - 5000L) } / thrusters.size.toDouble()
 
