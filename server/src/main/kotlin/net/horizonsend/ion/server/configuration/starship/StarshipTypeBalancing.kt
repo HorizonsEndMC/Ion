@@ -1266,7 +1266,7 @@ data class NewStarshipBalancing(
 				TriTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				LaserCannonBalancing(fireRestrictions = FireRestrictions(canFire = false), firePowerConsumption = 420),
-				SwarmMissileBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(6))
+				SwarmMissileBalancing(fireRestrictions = FireRestrictions(canFire = false), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(6))
 			),
 			forbiddenMultiblocks = listOf(
 				IncompatibleSubsystemInfo(
