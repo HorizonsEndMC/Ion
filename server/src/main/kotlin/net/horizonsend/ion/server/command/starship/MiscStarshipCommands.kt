@@ -271,9 +271,14 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@CommandAlias("jump")
-	@CommandCompletion("auto|@planetsInWorld|@hyperspaceGatesInWorld|@bookmarks|@jumpPlayerDestinations")
+	@CommandCompletion("auto|stop|@planetsInWorld|@hyperspaceGatesInWorld|@bookmarks|@jumpPlayerDestinations")
 	@Description("Jump to coordinates, a hyperspace beacon, a planet, or an online fleet or nation member")
 	fun onJump(sender: Player, destination: String, @Optional hyperdriveTier: Int?) {
+		if (destination == "stop") {
+			onStopJump(sender)
+			return
+		}
+
 		val separated = destination.split(",")
 		if (separated.size == 2 && separated.all { runCatching { it.toInt() }.isSuccess }) {
 			onJump(sender, separated[0], separated[1], hyperdriveTier)
@@ -410,6 +415,19 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 			// Normal jump
 			tryJump(starship, x, z, destinationPos.bukkitWorld(), maxRange, sender, hyperdriveTier)
 		}
+	}
+
+	@CommandAlias("stopjump")
+	@Description("Stop your hyperdrive warmup")
+	fun onStopJump(sender: Player) {
+		val starship = getStarshipPiloting(sender)
+
+		if (!Hyperspace.isWarmingUp(starship)) {
+			sender.userError("Your hyperdrive isn't warming up!")
+			return
+		}
+
+		Hyperspace.interruptWarmup(starship)
 	}
 
 	private val jumpBeaconCooldown = object : PerPlayerCooldown(2L, TimeUnit.MINUTES) {
