@@ -17,11 +17,13 @@ import kotlin.math.cbrt
 
 object AIRewardCap : IonServerComponent() {
 	private val playerScores: MutableMap<UUID, Int> = mutableMapOf()
-	private const val MAX_SCORE = 1000
+	const val MAX_SCORE = 1000
 	private const val PENALTY = 0.5
 	const val MAX_CAP_MULTIPLIER = 2
 	const val SHIP_SIZE_MULTIPLIER = 4.0
 
+
+	fun getScore(player: Player): Int = playerScores[player.uniqueId] ?: 0
 
 	fun getPenalty(player: Player): Double {
 		val score = playerScores[player.uniqueId] ?: 0
