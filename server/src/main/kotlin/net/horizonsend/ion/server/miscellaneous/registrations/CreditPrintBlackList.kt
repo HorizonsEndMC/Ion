@@ -205,6 +205,7 @@ object CreditPrintBlackList {
 		Material.BLUE_ICE,
 		Material.SNOW_BLOCK,
 		Material.MOSS_BLOCK,
+		Material.PALE_MOSS_BLOCK,
 		Material.TUFF,
 		Material.DRIPSTONE_BLOCK,
 		Material.OBSIDIAN,

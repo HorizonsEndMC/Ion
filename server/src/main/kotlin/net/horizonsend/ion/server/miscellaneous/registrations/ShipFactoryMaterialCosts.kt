@@ -108,6 +108,7 @@ import org.bukkit.Material.OCHRE_FROGLIGHT
 import org.bukkit.Material.ORANGE_CONCRETE_POWDER
 import org.bukkit.Material.OXIDIZED_COPPER
 import org.bukkit.Material.PACKED_ICE
+import org.bukkit.Material.PALE_MOSS_BLOCK
 import org.bukkit.Material.PEARLESCENT_FROGLIGHT
 import org.bukkit.Material.PINK_CONCRETE_POWDER
 import org.bukkit.Material.PISTON
@@ -290,6 +291,7 @@ object ShipFactoryMaterialCosts {
 		BLUE_ICE to 5.0,
 		SNOW_BLOCK to 5.0,
 		MOSS_BLOCK to 5.0,
+		PALE_MOSS_BLOCK to 5.0,
 		TUFF to 5.0,
 		DRIPSTONE_BLOCK to 5.0,
 		OBSIDIAN to 12.0,
