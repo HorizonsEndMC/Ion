@@ -11,6 +11,8 @@ import net.horizonsend.ion.server.configuration.starship.FlamethrowerCannonBalan
 import net.horizonsend.ion.server.configuration.starship.FlamingSkullCannonBalancing.FlamingSkullCannonProjectileBalancing
 import net.horizonsend.ion.server.configuration.starship.HeavyLaserBalancing.HeavyLaserProjectileBalancing
 import net.horizonsend.ion.server.configuration.starship.HeavyTurretBalancing.HeavyTurretProjectileBalancing
+import net.horizonsend.ion.server.configuration.starship.HeavyPlasmaCannonBalancing.HeavyPlasmaCannonProjectileBalancing
+import net.horizonsend.ion.server.configuration.starship.HeavyTorpedoBalancing.HeavyTorpedoProjectileBalancing
 import net.horizonsend.ion.server.configuration.starship.InterceptorCannonBalancing.IncterceptorCannonProjectileBalancing
 import net.horizonsend.ion.server.configuration.starship.IonTurretBalancing.IonTurretProjectileBalancing
 import net.horizonsend.ion.server.configuration.starship.LaserCannonBalancing.LaserCannonProjectileBalancing
@@ -61,6 +63,7 @@ import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.Doo
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.GaussCannonWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.HeavyLogisticsCannonWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.HeavyTurretWeaponSubsystem
+import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.HeavyPlasmaCannonWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.InterceptorCannonWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.IonTurretWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.primary.LaserCannonWeaponSubsystem
@@ -82,7 +85,9 @@ import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.missiles.EMPMissileProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyLaserProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyLogisticsProjectile
+import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyPlasmaCannonProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyNeutralizerProjectile
+import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyTorpedoProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.InterceptorCannonProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.IonTurretProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.LaserCannonLaserProjectile
@@ -107,6 +112,7 @@ import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.A
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.EMPMissileStarshipWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.HeavyLaserWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.HeavyNeutralizerWeaponSubsystem
+import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.HeavyTorpedoWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.NeutralizerWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.PhaserWeaponSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.secondary.AdvancedProbeWeaponSubsystem
@@ -178,6 +184,51 @@ data class TorpedoBalancing(
 		override var turnRate: Double = 1.0,
 		override var acceleration: Double = 10.0,
         override var particleThickness: Double = 1.0
+	) : StarshipProjectileBalancing, StarshipTrackingProjectileBalancing {
+		@Transient
+		override val clazz: KClass<out Projectile> = TorpedoProjectile::class
+	}
+}
+
+@Serializable
+data class HeavyTorpedoBalancing(
+	override val fireRestrictions: FireRestrictions = FireRestrictions(),
+	override var fireCooldownNanos: Long = TimeUnit.MILLISECONDS.toNanos(10),
+	override var firePowerConsumption: Int = 10000,
+	override var isForwardOnly: Boolean = true,
+	override var maxPerShot: Int? = null,
+
+	override var convergeDistance: Double = 10.0,
+	override var projectileSpawnDistance: Int = 10,
+	override var angleRadiansHorizontal: Double = 10.0,
+	override var angleRadiansVertical: Double = 10.0,
+	override var aimDistance: Int = 3,
+	override var applyCooldownToAll: Boolean = true,
+
+	override var boostChargeNanos: Long = TimeUnit.SECONDS.toNanos(10),
+
+	override val projectile: HeavyTorpedoProjectileBalancing = HeavyTorpedoProjectileBalancing()
+): StarshipCannonWeaponBalancing<HeavyTorpedoBalancing.HeavyTorpedoProjectileBalancing>,
+	StarshipHeavyWeaponBalancing<HeavyTorpedoBalancing.HeavyTorpedoProjectileBalancing>,
+	StarshipTrackingWeaponBalancing<HeavyTorpedoBalancing.HeavyTorpedoProjectileBalancing> {
+	@Transient
+	override val clazz: KClass<out BalancedWeaponSubsystem<*>> = TorpedoWeaponSubsystem::class
+
+	@Serializable
+	data class HeavyTorpedoProjectileBalancing(
+		override var range: Double = 240.0,
+		override var speed: Double = 75.0,
+		override var explosionPower: Float = 8.0f,
+		override var starshipShieldDamageMultiplier: Double = 3.5,
+		override var areaShieldDamageMultiplier: Double = 2.5,
+		override val entityDamage: EntityDamage = RegularDamage(15.0),
+		override val fireSoundFar: SoundInfo = SoundInfo("horizonsend:starship.weapon.torpedo.shoot.far", volume = 1f, source = Sound.Source.PLAYER),
+		override val fireSoundNear: SoundInfo = SoundInfo("horizonsend:starship.weapon.torpedo.shoot.near", volume = 1f, source = Sound.Source.PLAYER),
+		override var maxDegrees: Double = 270.0,
+		override var detonationRange: Double = 2.5,
+		override var turnRate: Double = 0.8,
+		override var acceleration: Double = 8.0,
+		override var particleThickness: Double = 1.0
 	) : StarshipProjectileBalancing, StarshipTrackingProjectileBalancing {
 		@Transient
 		override val clazz: KClass<out Projectile> = TorpedoProjectile::class
@@ -1195,6 +1246,42 @@ data class PlasmaCannonBalancing(
 	) : StarshipParticleProjectileBalancing {
 		@Transient
 		override val clazz: KClass<out Projectile> = PlasmaLaserProjectile::class
+	}
+}
+
+@Serializable
+data class HeavyPlasmaCannonBalancing(
+	override val fireRestrictions: FireRestrictions = FireRestrictions(canFire = false, maxBlockCount = 12000),
+	override var fireCooldownNanos: Long = TimeUnit.MILLISECONDS.toNanos(300),
+	override var firePowerConsumption: Int = 3250,
+	override var isForwardOnly: Boolean = true,
+	override var maxPerShot: Int? = null,
+	override var applyCooldownToAll: Boolean = true,
+
+	override var convergeDistance: Double = 16.0,
+	override var projectileSpawnDistance: Int = 3,
+	override var angleRadiansHorizontal: Double = 150.0,
+	override var angleRadiansVertical: Double = 150.0,
+
+	override val projectile: HeavyPlasmaCannonProjectileBalancing = HeavyPlasmaCannonProjectileBalancing()
+) : StarshipCannonWeaponBalancing<HeavyPlasmaCannonProjectileBalancing> {
+	@Transient
+	override val clazz: KClass<out BalancedWeaponSubsystem<*>> = HeavyPlasmaCannonWeaponSubsystem::class
+
+	@Serializable
+	data class HeavyPlasmaCannonProjectileBalancing(
+		override var range: Double = 180.0,
+		override var speed: Double = 375.0,
+		override var explosionPower: Float = 4.5f,
+		override var starshipShieldDamageMultiplier: Double = 2.75,
+		override var areaShieldDamageMultiplier: Double = 4.0,
+		override val entityDamage: EntityDamage = RegularDamage(10.0),
+		override val fireSoundNear: SoundInfo = SoundInfo("horizonsend:starship.weapon.plasma_cannon.shoot.near", volume = 1f, source = Sound.Source.PLAYER),
+		override val fireSoundFar: SoundInfo = SoundInfo("horizonsend:starship.weapon.plasma_cannon.shoot.far", volume = 1f, source = Sound.Source.PLAYER),
+		override var particleThickness: Double = 0.5
+	) : StarshipParticleProjectileBalancing {
+		@Transient
+		override val clazz: KClass<out Projectile> = HeavyPlasmaCannonProjectile::class
 	}
 }
 
