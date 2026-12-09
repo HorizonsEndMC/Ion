@@ -1168,19 +1168,19 @@ data class NewStarshipBalancing(
 			)
 		),
 		val blackOpsFrigate: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
-			directControlSpeedMultiplier = 1.25,
+			directControlSpeedMultiplier = 1.225,
 			sneakFlyAccelDistance = 6,
 			maxSneakFlyAccel = 2,
-			interdictionRange = 850,
-			contactsRange = 700,
+			interdictionRange = 700,
+			contactsRange = 1250,
 			dynmapVisibility = false,
-			warmupTime = 10,
+			warmupTime = 12,
 			jumpStrength = 2.0,
 			wellStrength = 1.0,
 			hyperspaceRangeMultiplier = 1.8,
-			shieldPowerMultiplier = 0.65,
-			shieldRegenMultiplier = 0.85,
-			cruiseSpeedMultiplier = 1.45,
+			shieldPowerMultiplier = 0.6,
+			shieldRegenMultiplier = 0.8,
+			cruiseSpeedMultiplier = 1.32,
 			requiredMultiblocks = listOf(
 				RequiredSubsystemInfo(
 					MediumReactorSubsystem::class.java,
@@ -1194,19 +1194,32 @@ data class NewStarshipBalancing(
 				)),
 			weaponOverrides = listOf(
 				NeutralizerBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2),
-				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = true), firePowerConsumption = 3000),
+				HeavyTurretBalancing(
+					fireRestrictions = FireRestrictions(
+						canFire = true,
+						incompatibleMultiblocks = listOf(
+							IncompatibleSubsystemInfo(
+								AutocannonWeaponSubsystem::class.java,
+								"Black Ops Frigates cannot have both Heavy Turrets and Autocannons!"
+							)
+						)
+					)
+				),
 				PhaserBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2, firePowerConsumption = 12500),
-				AutocannonBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 3, firePowerConsumption = 2500),
+				AutocannonBalancing(
+					fireRestrictions = FireRestrictions(
+						canFire = true,
+						incompatibleMultiblocks = listOf(
+							IncompatibleSubsystemInfo(
+								HeavyTurretWeaponSubsystem::class.java,
+								"Black Ops Frigates cannot have both Heavy Turrets and Autocannons!"
+							)
+						)
+					),
+					maxPerShot = 2
+				),
 				AdvancedProbeBalancing(fireRestrictions = FireRestrictions(canFire = true))
 				),
-			incompatibleWeaponSets = listOf(
-				IncompatibleWeaponSetInfo(
-					listOf(
-						HeavyTurretWeaponSubsystem::class.java,
-						AutocannonWeaponSubsystem::class.java
-					)
-				)
-			),
 			forbiddenMultiblocks = listOf(
 				IncompatibleSubsystemInfo(
 					JumpBeaconSubsystem::class.java,
@@ -1233,7 +1246,7 @@ data class NewStarshipBalancing(
 			hyperspaceRangeMultiplier = 1.8,
 			shieldPowerMultiplier = 0.62,
 			shieldRegenMultiplier = 0.8,
-			cruiseSpeedMultiplier = 0.80,
+			cruiseSpeedMultiplier = 0.90,
 			requiredMultiblocks = listOf(
 				RequiredSubsystemInfo(
 					MediumReactorSubsystem::class.java,
@@ -1332,9 +1345,9 @@ data class NewStarshipBalancing(
 			warmupTime = 15,
 			jumpStrength = 2.0,
 			wellStrength = 1.0,
-			cruiseSpeedMultiplier = 0.80,
+			cruiseSpeedMultiplier = 0.925,
 			hyperspaceRangeMultiplier = 1.9,
-			shieldPowerMultiplier = 1.25,
+			shieldPowerMultiplier = 1.325,
 			requiredMultiblocks = listOf(
 				RequiredSubsystemInfo(
 					MediumReactorSubsystem::class.java,
@@ -1462,7 +1475,6 @@ data class NewStarshipBalancing(
 			)
 		),
 		val logisticsCruiser: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
-			directControlSpeedMultiplier = 1.15,
 			sneakFlyAccelDistance = 5,
 			maxSneakFlyAccel = 3,
 			interdictionRange = 1250,
@@ -1536,7 +1548,6 @@ data class NewStarshipBalancing(
 			)
 		),
 		val missileCruiser: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
-			directControlSpeedMultiplier = 1.15,
 			sneakFlyAccelDistance = 5,
 			maxSneakFlyAccel = 3,
 			interdictionRange = 1250,
@@ -1544,7 +1555,7 @@ data class NewStarshipBalancing(
 			jumpStrength = 3.0,
 			wellStrength = 2.0,
 			hyperspaceRangeMultiplier = 1.9,
-			cruiseSpeedMultiplier = 0.88,
+			cruiseSpeedMultiplier = 0.90,
 			shieldPowerMultiplier = 0.95,
 			shieldRegenMultiplier = 0.8,
 			weaponOverrides = listOf(
@@ -1648,11 +1659,10 @@ data class NewStarshipBalancing(
 			)
 		),
 		val lancerBattlecruiser: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
-			directControlSpeedMultiplier = 1.15,
 			sneakFlyAccelDistance = 3,
 			maxSneakFlyAccel = 3,
 			interdictionRange = 1500,
-			warmupTime = 30,
+			warmupTime = 42,
 			jumpStrength = 6.0,
 			wellStrength = 3.0,
 			hyperspaceRangeMultiplier = 2.5,

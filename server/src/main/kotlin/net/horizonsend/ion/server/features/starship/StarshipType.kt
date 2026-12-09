@@ -765,7 +765,7 @@ enum class StarshipType(
 		displayName = "Battlecruiser",
 		needsFuel = true,
 		tech2 = false,
-		icon = SidebarIcon.BATTLECRUISER_ICON.text,
+		icon = SidebarIcon.BATTLESHIP_ICON.text,
 		minSize = 16000,
 		maxSize = 20000,
 		minLevel = 80,
