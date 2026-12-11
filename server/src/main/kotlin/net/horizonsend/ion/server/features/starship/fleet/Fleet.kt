@@ -1,6 +1,8 @@
 package net.horizonsend.ion.server.features.starship.fleet
 
+import co.aikar.commands.InvalidCommandArgument
 import net.horizonsend.ion.common.extensions.information
+import net.horizonsend.ion.common.extensions.userError
 import net.horizonsend.ion.common.utils.text.bracketed
 import net.horizonsend.ion.common.utils.text.colors.HEColorScheme.Companion.HE_DARK_GRAY
 import net.horizonsend.ion.common.utils.text.colors.HEColorScheme.Companion.HE_DARK_ORANGE
@@ -100,38 +102,37 @@ class Fleet(var leader: FleetMember?, var initalized : Boolean = true) : Forward
         }
     }
 
-    fun jumpFleet() {
-        for (memberId in members) {
-            val player = (memberId as? FleetMember.PlayerMember)?.let { Bukkit.getPlayer(it.uuid) } ?: continue
+	fun jumpFleet() {
+		jumpMembers { player -> MiscStarshipCommands.onJump(player) }
+	}
 
-            MiscStarshipCommands.onJump(player)
-        }
-    }
+	fun jumpFleet(x: Int, z: Int) {
+		jumpMembers { player -> MiscStarshipCommands.onJump(player, x.toString(), z.toString(), null) }
+	}
 
-    fun jumpFleet(x: Int, z: Int) {
-        for (memberId in members) {
-            val player = (memberId as? FleetMember.PlayerMember)?.let { Bukkit.getPlayer(it.uuid) } ?: continue
-
-            MiscStarshipCommands.onJump(player, x.toString(), z.toString(), null)
-        }
-    }
-
-    fun jumpFleet(destination: String) {
-        for (memberId in members) {
-            val player = (memberId as? FleetMember.PlayerMember)?.let { Bukkit.getPlayer(it.uuid) } ?: continue
-			if (ActiveStarships.findByPilot(player) == null) continue
-
-            MiscStarshipCommands.onJump(player, destination, null)
-        }
-    }
+	fun jumpFleet(destination: String) {
+		jumpMembers { player -> MiscStarshipCommands.onJump(player, destination, null) }
+	}
 
 	fun useBeaconFleet() {
-        for (member in members.filterIsInstance<FleetMember.PlayerMember>()) {
-            val player = Bukkit.getPlayer(member.uuid) ?: continue
+		jumpMembers { player -> MiscStarshipCommands.onUseBeacon(player) }
+	}
 
-            MiscStarshipCommands.onUseBeacon(player)
-        }
-    }
+	private fun jumpMembers(jump: (Player) -> Unit) {
+		val commanderWorld = (leader as? FleetMember.PlayerMember)?.let { Bukkit.getPlayer(it.uuid) }?.world
+
+		for (member in members.filterIsInstance<FleetMember.PlayerMember>()) {
+			val player = Bukkit.getPlayer(member.uuid) ?: continue
+			if (ActiveStarships.findByPilot(player) == null) continue
+			if (commanderWorld != null && player.world != commanderWorld) continue
+
+			try {
+				jump(player)
+			} catch (exception: InvalidCommandArgument) {
+				player.userError(exception.message ?: "Fleet jump failed")
+			}
+		}
+	}
 
     fun list(viewer: Player) {
 		viewer.sendMessage(lineBreakWithCenterText(ofChildren(

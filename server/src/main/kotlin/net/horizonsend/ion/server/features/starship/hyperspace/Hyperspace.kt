@@ -223,7 +223,11 @@ object Hyperspace : IonServerComponent() {
 			return
 		}
 
-		val event = StarshipPreExitHyperspaceEvent(ship = starship, successful = false, exitLocation = Location(world, movement.x, starship.centerOfMass.y.toDouble(), movement.z))
+		val isInterSystemJump = movement.originWorld != movement.dest.world
+		val exitX = if (isInterSystemJump) movement.originX else movement.x
+		val exitZ = if (isInterSystemJump) movement.originZ else movement.z
+
+		val event = StarshipPreExitHyperspaceEvent(ship = starship, successful = false, exitLocation = Location(world, exitX, starship.centerOfMass.y.toDouble(), exitZ))
 		event.callEvent()
 
 		starship.playSound(starship.balancing.shipSounds.exitHyperspace.sound)

@@ -1049,6 +1049,8 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				PulseCannonBalancing(fireRestrictions = FireRestrictions(canFire = false, minBlockCount = 1000, maxBlockCount = 4000)),
 				TorpedoBalancing(fireRestrictions = FireRestrictions(canFire = false)),
+				PlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
+				HeavyLaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				PhaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				TriTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
@@ -1502,6 +1504,7 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				IonTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
+				HeavyLaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				ArsenalRocketBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				LaserCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				PlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
