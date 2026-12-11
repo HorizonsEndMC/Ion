@@ -2,6 +2,7 @@
 
 import net.horizonsend.ion.server.configuration.PVPBalancingConfiguration.EnergyWeapons.Multishot
 import net.horizonsend.ion.server.configuration.PVPBalancingConfiguration.EnergyWeapons.Singleshot
+import net.horizonsend.ion.server.core.registration.IonRegistryKey
 import net.horizonsend.ion.server.features.custom.items.CustomItem
 import net.horizonsend.ion.server.features.custom.items.misc.MultiblockToken
 import net.horizonsend.ion.server.features.custom.items.misc.PackagedMultiblock
@@ -12,6 +13,7 @@ import net.horizonsend.ion.server.features.custom.items.type.PersonalTransporter
 import net.horizonsend.ion.server.features.custom.items.type.armor.PowerArmorItem
 import net.horizonsend.ion.server.features.custom.items.type.food.FoodItem
 import net.horizonsend.ion.server.features.custom.items.type.throwables.ThrowableCustomItem
+import net.horizonsend.ion.server.features.custom.items.type.consumable.ConsumableItem
 import net.horizonsend.ion.server.features.custom.items.type.tool.Battery
 import net.horizonsend.ion.server.features.custom.items.type.tool.CratePlacer
 import net.horizonsend.ion.server.features.custom.items.type.tool.PowerChainsaw
@@ -31,11 +33,17 @@ object CustomItemKeys : KeyRegistry<CustomItem>(RegistryKeys.CUSTOM_ITEMS, Custo
 	val SPECIAL_MAGAZINE = registerTypedKey<Magazine>("SPECIAL_MAGAZINE")
 
 	val BLASTER_PISTOL = registerTypedKey<Blaster<Singleshot>>("BLASTER_PISTOL")
+	val BLASTER_REVOLVER = registerTypedKey<Blaster<Singleshot>>("BLASTER_REVOLVER")
 	val BLASTER_RIFLE = registerTypedKey<Blaster<Singleshot>>("BLASTER_RIFLE")
 	val SUBMACHINE_BLASTER = registerTypedKey<Blaster<Singleshot>>("SUBMACHINE_BLASTER")
 	val BLASTER_SHOTGUN = registerTypedKey<Blaster<Multishot>>("BLASTER_SHOTGUN")
 	val BLASTER_SNIPER = registerTypedKey<Blaster<Singleshot>>("BLASTER_SNIPER")
 	val BLASTER_CANNON = registerTypedKey<Blaster<Singleshot>>("BLASTER_CANNON")
+
+	val EMPTY_STIM = registerKey("EMPTY_STIM")
+	val HEALTH_STIM = registerTypedKey<ConsumableItem>("HEALTH_STIM")
+	val STRENGTH_STIM = registerTypedKey<ConsumableItem>("STRENGTH_STIM")
+	val RESISTANCE_STIM = registerTypedKey<ConsumableItem>("RESISTANCE_STIM")
 
 	val GUN_BARREL = registerKey("GUN_BARREL")
 	val CIRCUITRY = registerKey("CIRCUITRY")
@@ -297,6 +305,7 @@ object CustomItemKeys : KeyRegistry<CustomItem>(RegistryKeys.CUSTOM_ITEMS, Custo
 	val TOMATO = registerTypedKey<FoodItem>("TOMATO")
 	val LETTUCE = registerTypedKey<FoodItem>("LETTUCE")
 	val CHEESE = registerTypedKey<FoodItem>("CHEESE")
+	val CHEESE_BUCKET = registerKey("CHEESE_BUCKET")
 	val GROUND_BEEF = registerTypedKey<FoodItem>("GROUND_BEEF")
 	val COOKED_GROUND_BEEF = registerTypedKey<FoodItem>("COOKED_GROUND_BEEF")
 	val CHEESEBURGER = registerTypedKey<FoodItem>("CHEESEBURGER")

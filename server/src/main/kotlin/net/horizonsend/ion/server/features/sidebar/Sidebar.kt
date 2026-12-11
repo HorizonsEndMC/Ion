@@ -16,6 +16,10 @@ import java.util.UUID
 
 object Sidebar : IonServerComponent() {
 	val fontKey = Key.key("horizonsend:sidebar")
+	val fontKey90 = Key.key("horizonsend:sidebar90")
+	val fontKey180 = Key.key("horizonsend:sidebar180")
+	val fontKey270 = Key.key("horizonsend:sidebar270")
+
 
 	private val playerSidebars: MutableMap<UUID, MainSidebar> = Collections.synchronizedMap(mutableMapOf<UUID, MainSidebar>())
 	private val scoreboardLibrary by lazy {
@@ -27,7 +31,7 @@ object Sidebar : IonServerComponent() {
 	}
 
 	override fun onEnable() {
-		Tasks.syncRepeat(0L, 20L) {
+		Tasks.syncRepeat(0L, 5L) {
 			Bukkit.getOnlinePlayers().forEach {
 				playerSidebars[it.uniqueId]?.tick()
 			}

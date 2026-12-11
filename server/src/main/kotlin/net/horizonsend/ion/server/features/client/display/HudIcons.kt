@@ -2,6 +2,7 @@ package net.horizonsend.ion.server.features.client.display
 
 import io.papermc.paper.adventure.PaperAdventure
 import net.horizonsend.ion.common.database.cache.BookmarkCache
+import net.horizonsend.ion.common.database.cache.nations.RelationCache
 import net.horizonsend.ion.common.database.schema.misc.PlayerSettings
 import net.horizonsend.ion.common.utils.text.BARGE_ICON
 import net.horizonsend.ion.common.utils.text.BATTLECRUISER_ICON
@@ -73,16 +74,17 @@ object HudIcons : IonServerComponent() {
 
     private const val ICON_SCALE = 20000.0
 
-    private const val SELECTOR_ID = "hud-selector"
-    private const val SELECTOR_TEXT_ID = "hud-selector-text"
-    private const val PLANET_PREFIX = "hud-planet-"
-    private const val STAR_PREFIX = "hud-star-"
-    private const val BEACON_PREFIX = "hud-beacon-"
-    private const val STATION_PREFIX = "hud-station-"
-    private const val SIEGE_STATION_PREFIX = "hud-siege-station-"
-    private const val BOOKMARK_PREFIX = "hud-bookmark-"
+    const val SELECTOR_ID = "hud-selector"
+    const val SELECTOR_TEXT_ID = "hud-selector-text"
+    const val PLANET_PREFIX = "hud-planet-"
+    const val STAR_PREFIX = "hud-star-"
+    const val BEACON_PREFIX = "hud-beacon-"
+    const val STATION_PREFIX = "hud-station-"
+    const val SIEGE_STATION_PREFIX = "hud-siege-station-"
+    const val BOOKMARK_PREFIX = "hud-bookmark-"
+	const val FLUID_INFO_ID = "hud-fluid-info"
 
-    // These vars are for saving the info of the closest
+	// These vars are for saving the info of the closest
     private val lowestAngleMap = mutableMapOf<UUID, Float>()
     val selectorDataMap = mutableMapOf<UUID, PlanetSelectorData>()
 
@@ -93,6 +95,7 @@ object HudIcons : IonServerComponent() {
         Tasks.syncRepeat(0L, UPDATE_RATE) {
             Bukkit.getOnlinePlayers().forEach { player ->
                 renderEntities(player)
+                renderShipIconEntities(player)
             }
         }
     }
@@ -120,7 +123,7 @@ object HudIcons : IonServerComponent() {
         // do not render if the planet is closer than the entity render distance
         if (distance < entityRenderDistance * 2) return null
 
-        entity.setItemStack(getItemStack(identifier))
+        entity.setItemStack(getItemStack(identifier.lowercase()))
         entity.billboard = Display.Billboard.FIXED
         entity.viewRange = 5.0f
         //entity.interpolationDuration = UPDATE_RATE.toInt()
@@ -443,14 +446,14 @@ object HudIcons : IonServerComponent() {
      * @param player the affected player
      */
     private fun getTextOffset(scale: Float, player: Player) =
-        0.48 * scale * (min(player.clientViewDistance.toDouble(), Bukkit.getWorlds()[0].viewDistance.toDouble()) / 10.0)
+        0.48 * scale * (min(player.clientViewDistance.toDouble(), player.viewDistance.toDouble()) / 10.0)
 
     /**
      * Gets the associated custom item from the planet's name.
      * @return the custom planet icon ItemStack
      * @param name the name of the planet
      */
-    private fun getItemStack(name: String): ItemStack {
+	fun getItemStack(name: String): ItemStack {
         if (name.contains(PLANET_PREFIX)) {
             return Space.getPlanet(name.replace(PLANET_PREFIX, ""))?.planetIconFactory?.construct()
                 ?: CachedPlanet.DEFAULT_ITEM_FACTORY.construct()
@@ -458,11 +461,11 @@ object HudIcons : IonServerComponent() {
 
         else if (name.contains(STAR_PREFIX)) {
             // lazy fix until i can add real star textures to the rp
-            if (!name.contains("asteri_2")
-                && !name.contains("regulus_2")
-                && !name.contains("sirius_2")
-                && !name.contains("ilios_2")
-                && !name.contains("horizon_2")) {
+            if (!name.contains("asteri")
+                && !name.contains("regulus")
+                && !name.contains("sirius")
+                && !name.contains("ilios")
+                && !name.contains("horizon")) {
                 return CachedStar.DEFAULT_ITEM_FACTORY.construct()
             }
 
@@ -513,14 +516,11 @@ object HudIcons : IonServerComponent() {
 
         val planetList = Space.getAllPlanets().filter { it.spaceWorld == player.world }
         val playerDisplayEntities = ClientDisplayEntities[player.uniqueId] ?: return
-		val maxLength = player.getSettingOrThrow(PlayerSettings::contactsMaxNameLength)
 
         // Reset planet selector information
         lowestAngleMap[player.uniqueId] = Float.MAX_VALUE
 
         val hudSelectorEnabled = player.getSettingOrThrow(PlayerSettings::hudPlanetsSelector)
-        val hudIconSize = (player.getSettingOrThrow(PlayerSettings::hudIconSize) / 5.0)
-        val hudStarshipsEnabled = player.getSettingOrThrow(PlayerSettings::hudIconStarships)
         val hudPlanetsEnabled = player.getSettingOrThrow(PlayerSettings::hudPlanetsImage)
         val hudStarsEnabled = player.getSettingOrThrow(PlayerSettings::hudIconStars)
         val hudBeaconsEnabled = player.getSettingOrThrow(PlayerSettings::hudIconBeacons)
@@ -725,7 +725,13 @@ object HudIcons : IonServerComponent() {
             deleteSelectorEntity(player)
             deleteSelectorTextEntity(player)
         }
+    }
 
+    private fun renderShipIconEntities(player: Player) {
+        val maxLength = player.getSettingOrThrow(PlayerSettings::contactsMaxNameLength)
+        val hudIconSize = (player.getSettingOrThrow(PlayerSettings::hudIconSize) / 5.0)
+
+        val hudStarshipsEnabled = player.getSettingOrThrow(PlayerSettings::hudIconStarships)
         if (hudStarshipsEnabled && !player.world.hasFlag(WorldFlag.TUTORIAL_WORLD)) {
             val starshipList = ActiveStarships.getInWorld(player.world)
                 .filter { starship -> starship.playerPilot != player && !starship.onlinePassengers.contains(player) }
@@ -740,73 +746,82 @@ object HudIcons : IonServerComponent() {
                 ?.subtract(playerPosition)?.normalize()
                 ?.angle(player.location.direction)
 
-        for (starship in starshipList) {
-            if (starship.playerPilot == player || starship.onlinePassengers.contains(player)) continue
-            val distance = starship.centerOfMass.toCenterVector().distance(playerPosition)
-            if (distance > 1000) continue
-			if (distance > 700 && (starship.type == StarshipType.BLACK_OPS_FRIGATE || starship.type == StarshipType.BLOCKADE_RUNNER)) continue
-			if (distance > 500 && starship.type == StarshipType.RECON_STARFIGHTER) continue
-            val direction = starship.centerOfMass.toCenterVector().subtract(playerPosition).normalize()
+            for (starship in starshipList) {
+                if (starship.playerPilot == player || starship.onlinePassengers.contains(player)) continue
+                val distance = starship.centerOfMass.toCenterVector().distance(playerPosition)
+                if (distance > 1000) continue
+				if (distance > starship.balancing.contactsRange) continue
+                val direction = starship.centerOfMass.toCenterVector().subtract(playerPosition).normalize()
 
-            // calculate position and offset
-            val offset = direction.clone().normalize().multiply(min(distance, 32.0))
-            val finalPosition = playerPosition.clone().add(offset).toLocation(player.world)
-            val starshipIcon = when (starship.type) {
-                StarshipType.STARFIGHTER -> STARFIGHTER_ICON
-				StarshipType.RECON_STARFIGHTER -> STARFIGHTER_ICON
-				StarshipType.SCRAMBLER_STARFIGHTER -> STARFIGHTER_ICON
-				StarshipType.GUNSHIP -> GUNSHIP_ICON
-				StarshipType.ASSAULT_GUNSHIP -> GUNSHIP_ICON
-				StarshipType.INTERDICTOR_GUNSHIP -> GUNSHIP_ICON
-				StarshipType.CORVETTE -> CORVETTE_ICON
-				StarshipType.STASIS_CORVETTE -> CORVETTE_ICON
-				StarshipType.INTERDICTOR_CORVETTE -> CORVETTE_ICON
-				StarshipType.ASSAULT_CORVETTE -> CORVETTE_ICON
-				StarshipType.LOGISTICS_CORVETTE -> CORVETTE_ICON
-				StarshipType.FRIGATE -> FRIGATE_ICON
-				StarshipType.ASSAULT_FRIGATE -> FRIGATE_ICON
-				StarshipType.MISSILE_FRIGATE -> FRIGATE_ICON
-				StarshipType.BLACK_OPS_FRIGATE -> FRIGATE_ICON
-				StarshipType.DESTROYER -> DESTROYER_ICON
-				StarshipType.INTERDICTOR_DESTROYER -> DESTROYER_ICON
-				StarshipType.ASSAULT_DESTROYER -> DESTROYER_ICON
-				StarshipType.CRUISER -> CRUISER_ICON
-				StarshipType.MISSILE_CRUISER -> CRUISER_ICON
-				StarshipType.LOGISTICS_CRUISER -> CRUISER_ICON
-				StarshipType.BATTLECRUISER -> BATTLECRUISER_ICON
-				StarshipType.LANCER_BATTLECRUISER -> BATTLECRUISER_ICON
-				StarshipType.SHUTTLE -> SHUTTLE_ICON
-                StarshipType.TRANSPORT -> TRANSPORT_ICON
-                StarshipType.LIGHT_FREIGHTER -> LIGHT_FREIGHTER_ICON
-                StarshipType.MEDIUM_FREIGHTER -> MEDIUM_FREIGHTER_ICON
-                StarshipType.HEAVY_FREIGHTER -> HEAVY_FREIGHTER_ICON
-                StarshipType.BARGE -> BARGE_ICON
-                StarshipType.AI_STARFIGHTER -> STARFIGHTER_ICON
-                StarshipType.AI_GUNSHIP -> GUNSHIP_ICON
-                StarshipType.AI_CORVETTE -> CORVETTE_ICON
-                StarshipType.AI_FRIGATE -> FRIGATE_ICON
-                StarshipType.AI_DESTROYER -> DESTROYER_ICON
-                StarshipType.AI_CRUISER -> CRUISER_ICON
-                StarshipType.AI_BATTLECRUISER -> BATTLECRUISER_ICON
-                StarshipType.AI_SHUTTLE -> SHUTTLE_ICON
-                StarshipType.AI_TRANSPORT -> TRANSPORT_ICON
-                StarshipType.AI_LIGHT_FREIGHTER -> LIGHT_FREIGHTER_ICON
-                StarshipType.AI_MEDIUM_FREIGHTER -> MEDIUM_FREIGHTER_ICON
-                StarshipType.AI_HEAVY_FREIGHTER -> HEAVY_FREIGHTER_ICON
-                StarshipType.AI_BARGE -> BARGE_ICON
-                else -> STARFIGHTER_ICON
-            }
-			val fleet = Fleets.findByMember(player)
-			val displayIcon = if (fleet?.lastBroadcast?.contains(starship.identifier.take(maxLength)) == true) {
-				"<< $starshipIcon >>"
-			} else{
-				starshipIcon.toString()
-			}
+                // calculate position and offset
+                val offset = direction.clone().normalize().multiply(min(distance, 32.0))
+                val finalPosition = playerPosition.clone().add(offset).toLocation(player.world)
+                val starshipIcon = when (starship.type) {
+                    StarshipType.STARFIGHTER -> STARFIGHTER_ICON
+                    StarshipType.RECON_STARFIGHTER -> STARFIGHTER_ICON
+                    StarshipType.SCRAMBLER_STARFIGHTER -> STARFIGHTER_ICON
+                    StarshipType.GUNSHIP -> GUNSHIP_ICON
+                    StarshipType.ASSAULT_GUNSHIP -> GUNSHIP_ICON
+                    StarshipType.INTERDICTOR_GUNSHIP -> GUNSHIP_ICON
+                    StarshipType.CORVETTE -> CORVETTE_ICON
+                    StarshipType.STASIS_CORVETTE -> CORVETTE_ICON
+                    StarshipType.INTERDICTOR_CORVETTE -> CORVETTE_ICON
+                    StarshipType.ASSAULT_CORVETTE -> CORVETTE_ICON
+                    StarshipType.LOGISTICS_CORVETTE -> CORVETTE_ICON
+                    StarshipType.FRIGATE -> FRIGATE_ICON
+                    StarshipType.ASSAULT_FRIGATE -> FRIGATE_ICON
+                    StarshipType.MISSILE_FRIGATE -> FRIGATE_ICON
+                    StarshipType.BLACK_OPS_FRIGATE -> FRIGATE_ICON
+                    StarshipType.DESTROYER -> DESTROYER_ICON
+                    StarshipType.INTERDICTOR_DESTROYER -> DESTROYER_ICON
+                    StarshipType.ASSAULT_DESTROYER -> DESTROYER_ICON
+                    StarshipType.CRUISER -> CRUISER_ICON
+                    StarshipType.MISSILE_CRUISER -> CRUISER_ICON
+                    StarshipType.LOGISTICS_CRUISER -> CRUISER_ICON
+                    StarshipType.BATTLECRUISER -> BATTLECRUISER_ICON
+                    StarshipType.LANCER_BATTLECRUISER -> BATTLECRUISER_ICON
+                    StarshipType.SHUTTLE -> SHUTTLE_ICON
+                    StarshipType.TRANSPORT -> TRANSPORT_ICON
+                    StarshipType.LIGHT_FREIGHTER -> LIGHT_FREIGHTER_ICON
+					StarshipType.BLOCKADE_RUNNER -> LIGHT_FREIGHTER_ICON
+                    StarshipType.MEDIUM_FREIGHTER -> MEDIUM_FREIGHTER_ICON
+                    StarshipType.HEAVY_FREIGHTER -> HEAVY_FREIGHTER_ICON
+                    StarshipType.BARGE -> BARGE_ICON
+					StarshipType.JUMP_FREIGHTER -> BARGE_ICON
+					StarshipType.INDUSTRIAL_COMMAND_SHIP -> BARGE_ICON
+                    StarshipType.AI_STARFIGHTER -> STARFIGHTER_ICON
+                    StarshipType.AI_GUNSHIP -> GUNSHIP_ICON
+                    StarshipType.AI_CORVETTE -> CORVETTE_ICON
+                    StarshipType.AI_FRIGATE -> FRIGATE_ICON
+                    StarshipType.AI_DESTROYER -> DESTROYER_ICON
+                    StarshipType.AI_CRUISER -> CRUISER_ICON
+                    StarshipType.AI_BATTLECRUISER -> BATTLECRUISER_ICON
+                    StarshipType.AI_SHUTTLE -> SHUTTLE_ICON
+                    StarshipType.AI_TRANSPORT -> TRANSPORT_ICON
+                    StarshipType.AI_LIGHT_FREIGHTER -> LIGHT_FREIGHTER_ICON
+                    StarshipType.AI_MEDIUM_FREIGHTER -> MEDIUM_FREIGHTER_ICON
+                    StarshipType.AI_HEAVY_FREIGHTER -> HEAVY_FREIGHTER_ICON
+                    StarshipType.AI_BARGE -> BARGE_ICON
+                    else -> STARFIGHTER_ICON
+                }
+                val fleet = Fleets.findByMember(player)
+                val displayIcon = if (fleet?.lastBroadcast?.contains(starship.identifier.take(maxLength)) == true) {
+                    "<< $starshipIcon >>"
+                } else {
+                    starshipIcon.toString()
+                }
 
-			val otherNation = starship.playerPilot?.let { PlayerCache[it].nationOid }
-            val color = if (otherNation != null && otherNation == PlayerCache[player].nationOid) NamedTextColor.GREEN
-            else if (otherNation != null && otherNation != PlayerCache[player].nationOid) NamedTextColor.RED
-            else NamedTextColor.GRAY
+                val otherPlayer = starship.playerPilot
+                val viewerNation = PlayerCache[player].nationOid
+                val otherNation = otherPlayer?.let { PlayerCache[it].nationOid }
+
+                val color = when {
+                    otherPlayer != null && Fleets.findByMember(player)
+                        ?.contains(otherPlayer) == true -> NamedTextColor.BLUE
+
+                    viewerNation != null && otherNation != null -> RelationCache[viewerNation, otherNation].color
+                    else -> NamedTextColor.GRAY
+                }
 
                 player.sendText(
                     location = finalPosition,
@@ -871,6 +886,7 @@ object HudIcons : IonServerComponent() {
     private fun onPlayerTeleport(event: PlayerTeleportEvent) {
         Tasks.sync {
             renderEntities(event.player)
+            renderShipIconEntities(event.player)
         }
     }
 

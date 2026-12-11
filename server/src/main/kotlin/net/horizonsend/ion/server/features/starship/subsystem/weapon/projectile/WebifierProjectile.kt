@@ -39,7 +39,7 @@ class WebifierProjectile(
 	override fun onImpactStarship(starship: ActiveStarship, impactLocation: Location) {
 		val shooterStarship = shooter.starship ?: return
 
-		val task = Tasks.syncRepeatTask(0L, 4L) {
+		val task = Tasks.syncRepeatTask(0L, 10L) {
 			val endLocation = subsystem.getFirePos().toLocation(shooterStarship.world).toCenterLocation()
 
 			for (startPoint in impactLocation.circlePoints(10.0, 30, direction)) {
@@ -61,13 +61,10 @@ class WebifierProjectile(
 		}
 
 		if (starship.initialBlockCount < 12501) {
-
-			val speedPenalty = 1 - balancing.effectStrength
-
 			starship.addStatusEffect(
 				StarshipStatusEffect(
 					StarshipStatusEffectTypes.DIRECT_CONTROL_SLOW,
-					speedPenalty,
+					balancing.effectStrength,
 					balancing.effectDurationMillis,
 					shooter.starship,
 				)
@@ -76,13 +73,11 @@ class WebifierProjectile(
 			starship.addStatusEffect(
 				StarshipStatusEffect(
 					StarshipStatusEffectTypes.CRUISE_SLOW,
-					speedPenalty,
+					balancing.effectStrength,
 					balancing.effectDurationMillis,
 					shooter.starship,
 				)
 			)
-
-			starship.userErrorAction("Ship speed slowed by ${(speedPenalty * 100).toInt()}%!")
 		}
 	}
 

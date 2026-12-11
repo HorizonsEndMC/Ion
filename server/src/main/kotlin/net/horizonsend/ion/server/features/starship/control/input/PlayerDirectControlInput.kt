@@ -1,16 +1,24 @@
 package net.horizonsend.ion.server.features.starship.control.input
 
+//import net.horizonsend.ion.server.features.nations.NationBuffTypes
 import com.destroystokyo.paper.event.player.PlayerJumpEvent
 import net.horizonsend.ion.common.database.schema.misc.PlayerSettings
+import net.horizonsend.ion.common.extensions.information
+import net.horizonsend.ion.common.extensions.informationAction
+import net.horizonsend.ion.common.extensions.success
+import net.horizonsend.ion.common.utils.miscellaneous.d
 import net.horizonsend.ion.common.utils.text.ofChildren
 import net.horizonsend.ion.server.command.admin.debug
+import net.horizonsend.ion.server.command.admin.debugBanner
 import net.horizonsend.ion.server.features.cache.PlayerSettingsCache.getSetting
 import net.horizonsend.ion.server.features.cache.PlayerSettingsCache.getSettingOrThrow
-//import net.horizonsend.ion.server.features.nations.NationBuffTypes
 import net.horizonsend.ion.server.features.nations.utils.getPing
 import net.horizonsend.ion.server.features.starship.StarshipType
+import net.horizonsend.ion.server.features.starship.active.ActiveStarships
 import net.horizonsend.ion.server.features.starship.control.controllers.player.PlayerController
 import net.horizonsend.ion.server.features.starship.control.movement.DirectControlHandler
+import net.horizonsend.ion.server.features.starship.fleet.Fleets
+import net.horizonsend.ion.server.features.starship.fleet.toFleetMember
 import net.horizonsend.ion.server.features.starship.status_effects.StarshipStatusEffectTypes
 import net.horizonsend.ion.server.miscellaneous.utils.minecraft
 import net.kyori.adventure.text.Component.keybind
@@ -43,6 +51,8 @@ class PlayerDirectControlInput(override val controller: PlayerController) : Dire
 	private var cachedState = DirectControlInput.DirectControlData(Vector(), 8.0, false)
 	private var boostToggleOverride = false
 
+	private var lastTertiaryInput = 0
+
 	override fun create() {
 		val message = ofChildren(
 			text("Direct Control: ", GRAY),
@@ -61,6 +71,7 @@ class PlayerDirectControlInput(override val controller: PlayerController) : Dire
 			player.isFlying = true
 		} else {
 			player.walkSpeed = 0.009f
+			player.allowFlight = false
 		}
 
 		val playerLoc = player.location
@@ -105,9 +116,11 @@ class PlayerDirectControlInput(override val controller: PlayerController) : Dire
 		} ?: 0.0
 
 		 */
-		val speed = ((10.0f * baseSpeed * (1 + speedModifier) * (1 - slowModifier) * (1000.0f / cooldown)).roundToInt() / 10.0f) * oversizeModifier /*+ nationDirectControlModifier*/.toFloat()
 
-		player.sendActionBar(text("Speed: ${speed}", NamedTextColor.AQUA))
+		val speed = ((10.0f * baseSpeed * (1 + speedModifier) * (1 - slowModifier) * (1000.0f / cooldown) *
+			(if(isBoosting) 2.0f else 1f) * starship.type.balancing.directControlSpeedMultiplier * oversizeModifier * starship.correctiveFactorForDirectControlSpeed(newSlot.d())).roundToInt() / 10.0)
+
+		player.sendActionBar(text("Speed: $speed", NamedTextColor.AQUA))
 	}
 
 	@Suppress("UnstableApiUsage")
@@ -133,6 +146,19 @@ class PlayerDirectControlInput(override val controller: PlayerController) : Dire
 		if (input.isRight) strafe += 1.0
 		if (input.isForward) ascend += 1.0
 		if (input.isBackward) ascend -= 1.0
+		if(input.isSprint) {
+			if(player.server.currentTick-lastTertiaryInput > 10) {
+				handleTertiaryInput(starship)
+				lastTertiaryInput = player.server.currentTick
+			}
+		}
+		if(input.isJump){
+			starship.informationAction("Drifting")
+			starship.reactor.powerDistributor.thrusterPortion = 0.1
+		}
+		else {
+			starship.reactor.powerDistributor.thrusterPortion = 0.5
+		}
 
 		// Convert to world-relative vector
 		val vector = when (direction) {
@@ -166,8 +192,6 @@ class PlayerDirectControlInput(override val controller: PlayerController) : Dire
 			player.isFlying = true
 		} else {
 			player.walkSpeed = 0.009f
-			player.flySpeed = 0.06f
-			player.isFlying = false
 		}
 
 		// If player moved, teleport them back to dc center

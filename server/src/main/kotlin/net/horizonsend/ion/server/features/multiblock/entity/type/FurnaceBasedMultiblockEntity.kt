@@ -10,6 +10,27 @@ import java.time.Duration
  * Common interface for multiblocks with a furnace at their origin. Provides utils for dealing with them.
  **/
 interface FurnaceBasedMultiblockEntity {
+	val configuredPrimaryFurnaceInputSlot: FurnaceInputSlot?
+		get() {
+			this as MultiblockEntity
+			return MultiblockFurnaceSlots.primaryInputSlots[multiblock.name]
+		}
+
+	val primaryFurnaceInputSlot: FurnaceInputSlot
+		get() = configuredPrimaryFurnaceInputSlot ?: FurnaceInputSlot.TOP
+
+	val secondaryFurnaceInputSlot: FurnaceInputSlot
+		get() = when (primaryFurnaceInputSlot) {
+			FurnaceInputSlot.TOP -> FurnaceInputSlot.BOTTOM
+			FurnaceInputSlot.BOTTOM -> FurnaceInputSlot.TOP
+		}
+
+	fun getFurnaceInputSlot(index: Int): FurnaceInputSlot = when (index) {
+		0 -> primaryFurnaceInputSlot
+		1 -> secondaryFurnaceInputSlot
+		else -> throw IndexOutOfBoundsException("Furnace input index $index")
+	}
+
 	/**
 	 * Gets the furnace block entity. Must be called sync
 	 **/
@@ -59,6 +80,14 @@ interface FurnaceBasedMultiblockEntity {
 
 		val furnace = getFurnace() ?: return
 		furnace.cookTime = 0.toShort()
+		furnace.update()
+	}
+
+	fun setCookSpeedMultiplier(multiplier: Double) {
+		Tasks.checkMainThread()
+
+		val furnace = getFurnace() ?: return
+		furnace.cookSpeedMultiplier = multiplier.coerceIn(0.0, 200.0)
 		furnace.update()
 	}
 }

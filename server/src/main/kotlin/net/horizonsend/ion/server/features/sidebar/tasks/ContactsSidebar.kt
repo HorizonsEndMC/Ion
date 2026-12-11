@@ -15,6 +15,7 @@ import net.horizonsend.ion.server.features.cache.PlayerSettingsCache.getSettingO
 import net.horizonsend.ion.server.features.misc.CachedCapturableStation
 import net.horizonsend.ion.server.features.misc.CapturableStationCache
 import net.horizonsend.ion.server.features.nations.DominionTerritoryBuffTypes
+import net.horizonsend.ion.server.features.player.NewPlayerProtection.hasProtection
 import net.horizonsend.ion.server.features.sidebar.Sidebar.fontKey
 import net.horizonsend.ion.server.features.sidebar.SidebarIcon.BOOKMARK_ICON
 import net.horizonsend.ion.server.features.sidebar.SidebarIcon.CROSSHAIR_ICON
@@ -39,7 +40,6 @@ import net.horizonsend.ion.server.features.starship.Interdiction
 import net.horizonsend.ion.server.features.starship.LastPilotedStarship
 import net.horizonsend.ion.server.features.starship.PilotedStarships
 import net.horizonsend.ion.server.features.starship.Starship
-import net.horizonsend.ion.server.features.starship.StarshipType
 import net.horizonsend.ion.server.features.starship.active.ActiveControlledStarship
 import net.horizonsend.ion.server.features.starship.active.ActiveStarship
 import net.horizonsend.ion.server.features.starship.active.ActiveStarships
@@ -77,22 +77,27 @@ import kotlin.math.abs
 
 object ContactsSidebar {
     private fun getContactsDistanceSq(player: Player): Int {
-		val settingValue = player.takeIf { it.isOnline }?.getSettingOrThrow(PlayerSettings::contactsDistance)
-		/*
-		val nationContactRangeBuffActive = NationBuffTypes.isEffectActive(player, NationBuffTypes.CONTACT_RANGE)
-		val nationContactRangeModifier = if (nationContactRangeBuffActive) {
-			NationBuffTypes.CONTACT_RANGE.value
-		} else 0.0
-		 */
-		val dominionContactRangeModifier = if (DominionTerritoryBuffTypes.isEffectActive(player, DominionTerritoryBuffTypes.CONTACT_RANGE))
-			DominionTerritoryBuffTypes.CONTACT_RANGE.value else 0.0
-		return if (player.world.hasFlag(WorldFlag.DOMINION_WORLD)) {
-			(settingValue?.plus(/*nationContactRangeModifier + */dominionContactRangeModifier)?.times(0.5))?.squared()?.toInt()
-				?: 0
-		} else {
-			settingValue?.plus(/*nationContactRangeModifier + */dominionContactRangeModifier)?.squared()?.toInt()
-				?: 0
-		}
+        val settingValue = player
+            .takeIf { it.isOnline }
+            ?.getSettingOrThrow(PlayerSettings::contactsDistance)
+            // Needed clamping as part off a legacy db bug fix also changed the calculation re ordering because the divisor needs to go before the dominion bonus.
+            ?.coerceIn(0, PlayerSettings.MAX_CONTACTS_DISTANCE)
+            ?: return 0
+
+        val dominionContactRangeModifier =
+            if (DominionTerritoryBuffTypes.isEffectActive(player, DominionTerritoryBuffTypes.CONTACT_RANGE)) {
+                DominionTerritoryBuffTypes.CONTACT_RANGE.value
+            } else {
+                0.0
+            }
+
+        val effectiveDistance = if (player.world.hasFlag(WorldFlag.DOMINION_WORLD)) {
+            settingValue * 0.5 + dominionContactRangeModifier
+        } else {
+            settingValue + dominionContactRangeModifier
+        }
+
+        return effectiveDistance.squared().toInt()
     }
 
     private fun priorityColorChange(): Boolean {
@@ -238,7 +243,7 @@ object ContactsSidebar {
         }
     }
 
-    private fun isCapturableStationRelationEnabled(player: Player, station: CachedCapturableStation): Boolean {
+	fun isCapturableStationRelationEnabled(player: Player, station: CachedCapturableStation): Boolean {
         // val relationAiStationEnabled = player.getSetting(PlayerSettings::relationAiStationEnabled
         val relationNoneStationEnabled = player.getSettingOrThrow(PlayerSettings::relationNoneStationEnabled)
         val relationEnemyStationEnabled = player.getSettingOrThrow(PlayerSettings::relationEnemyStationEnabled)
@@ -303,12 +308,11 @@ object ContactsSidebar {
         // identify contacts that should be displayed (enabled and in range)
         val starships: List<ActiveStarship> = if (starshipsEnabled && !player.world.hasFlag(WorldFlag.TUTORIAL_WORLD)) {
             ActiveStarships.all().filter {
-                it.world == player.world &&
-					if (it.type == StarshipType.BLACK_OPS_FRIGATE || it.type == StarshipType.RECON_STARFIGHTER) {it.centerOfMass.toVector().distanceSquared(sourceVector) <= (700.squared())}
-                    else{it.centerOfMass.toVector().distanceSquared(sourceVector) <= getContactsDistanceSq(player)} &&
-                        it.controller !== ActiveStarships.findByPilot(player)?.controller &&
-                        isRelationEnabled(player, it.controller) &&
-                        (it.controller as? PlayerController)?.player?.gameMode != GameMode.SPECTATOR
+                it.world == player.world
+				&& it.centerOfMass.toVector().distanceSquared(sourceVector) <= getContactsDistanceSq(player).coerceIn(0,it.balancing.contactsRange.squared())
+				&& it.controller !== ActiveStarships.findByPilot(player)?.controller
+				&& isRelationEnabled(player, it.controller)
+				&& (it.controller as? PlayerController)?.player?.gameMode != GameMode.SPECTATOR
             }
         } else listOf()
 
@@ -425,7 +429,11 @@ object ContactsSidebar {
             val inFleet = otherPlayer?.let { fleet?.contains(it) } ?: false
             val fleetStatusEnabled = player.takeIf { it.isOnline }?.getSettingOrThrow(PlayerSettings::fleetStatus) ?: true
 
-            val nameString = starship.identifier.take(maxLength)
+			val isProtected = otherPlayer?.hasProtection() ?: false
+			val noobstar = "★"
+			val nameString = if (isProtected) noobstar + starship.identifier.take(maxLength) else starship.identifier.take(maxLength)
+
+           // val nameString = starship.identifier.take(maxLength)
             val priority = getPriority(player, nameString)
             val color = if (priority && priorityColorChange()) WHITE else when (colorSetting) {
                 ContactsColoring.BY_DISTANCE.ordinal -> distanceColor(distance)

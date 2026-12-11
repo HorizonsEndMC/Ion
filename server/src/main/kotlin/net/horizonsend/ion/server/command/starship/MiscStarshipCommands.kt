@@ -8,7 +8,6 @@ import co.aikar.commands.annotation.Description
 import co.aikar.commands.annotation.Optional
 import co.aikar.commands.bukkit.contexts.OnlinePlayer
 import net.horizonsend.ion.common.database.cache.nations.RelationCache
-import net.horizonsend.ion.common.database.schema.nations.Nation
 import net.horizonsend.ion.common.database.schema.starships.Blueprint
 import net.horizonsend.ion.common.extensions.alert
 import net.horizonsend.ion.common.extensions.information
@@ -19,7 +18,6 @@ import net.horizonsend.ion.common.extensions.userError
 import net.horizonsend.ion.common.extensions.userErrorActionMessage
 import net.horizonsend.ion.common.utils.configuration.redis
 import net.horizonsend.ion.common.utils.miscellaneous.randomInt
-import net.horizonsend.ion.common.utils.miscellaneous.toCreditsString
 import net.horizonsend.ion.common.utils.text.colors.HEColorScheme.Companion.HE_DARK_GRAY
 import net.horizonsend.ion.common.utils.text.colors.HEColorScheme.Companion.HE_LIGHT_BLUE
 import net.horizonsend.ion.common.utils.text.colors.HEColorScheme.Companion.HE_LIGHT_GRAY
@@ -36,19 +34,12 @@ import net.horizonsend.ion.server.features.cache.PlayerCache
 import net.horizonsend.ion.server.features.client.display.HudIcons
 import net.horizonsend.ion.server.features.multiblock.type.drills.DrillMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.navigationcomputer.NavigationComputerMultiblockBasic
-import net.horizonsend.ion.server.features.nations.DominionTerritoryBuffTypes.GATE_TAX_AMOUNT
-import net.horizonsend.ion.server.features.nations.DominionTerritoryBuffTypes.GATE_TAX_DAILY_CAP
-import net.horizonsend.ion.server.features.nations.DominionTerritoryBuffTypes.dailyGateTaxCollected
-import net.horizonsend.ion.server.features.nations.DominionTerritoryBuffTypes.dailyGateTaxResetTime
-import net.horizonsend.ion.server.features.nations.region.Regions
-import net.horizonsend.ion.server.features.nations.region.types.RegionDominionTerritory
 import net.horizonsend.ion.server.features.player.CombatTimer
 import net.horizonsend.ion.server.features.sidebar.command.BookmarkCommand
 import net.horizonsend.ion.server.features.space.Space
 import net.horizonsend.ion.server.features.starship.AutoTurretTargeting
 import net.horizonsend.ion.server.features.starship.DeactivatedPlayerStarships
 import net.horizonsend.ion.server.features.starship.Interdiction
-import net.horizonsend.ion.server.features.starship.Interdiction.pulseGravityWell
 import net.horizonsend.ion.server.features.starship.Interdiction.toggleGravityWell
 import net.horizonsend.ion.server.features.starship.PilotedStarships
 import net.horizonsend.ion.server.features.starship.StarshipSchematic
@@ -78,11 +69,9 @@ import net.horizonsend.ion.server.features.world.IonWorld.Companion.ion
 import net.horizonsend.ion.server.features.world.WorldFlag
 import net.horizonsend.ion.server.miscellaneous.utils.PerPlayerCooldown
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
-import net.horizonsend.ion.server.miscellaneous.utils.VAULT_ECO
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.Vec3i
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.distance
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.normalize
-import net.horizonsend.ion.server.miscellaneous.utils.isWallSign
 import net.horizonsend.ion.server.miscellaneous.utils.parseData
 import net.horizonsend.ion.server.miscellaneous.utils.uploadAsync
 import net.kyori.adventure.text.Component
@@ -93,7 +82,6 @@ import net.kyori.adventure.text.format.NamedTextColor.WHITE
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.World
-import org.bukkit.block.Sign
 import org.bukkit.entity.Enemy
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
@@ -151,6 +139,25 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 			all
 		}
 
+		manager.commandCompletions.registerAsyncCompletion("jumpPlayerDestinations") { context ->
+			val player = context.player
+			val destinations = linkedSetOf<String>()
+
+			val playerNation = PlayerCache[player].nationOid
+			if (playerNation != null) {
+				Bukkit.getOnlinePlayers()
+					.filter { other -> other != player && PlayerCache[other].nationOid == playerNation }
+					.mapTo(destinations) { it.name }
+			}
+
+			Fleets.findByMember(player)?.playerMembers()
+				?.mapNotNull { uuid -> Bukkit.getPlayer(uuid) }
+				?.filter { other -> other != player }
+				?.mapTo(destinations) { it.name }
+
+			destinations.toList()
+		}
+
 		manager.commandCompletions.setDefaultCompletion("autoTurretTargets", AutoTurretTargeting.AutoTurretTarget::class.java)
 
 		manager.commandCompletions.registerAsyncCompletion("nodes") { context ->
@@ -168,6 +175,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 	@CommandAlias("unpilot")
 	fun onUnpilot(sender: Player) {
 		val starship = getStarshipPiloting(sender)
+		failIf(Hyperspace.isMoving(starship)) { "Cannot unpilot while in hyperspace!" }
 		if (!PilotedStarships.unpilot(starship, true)) {
 			sender.userError("Failed to unpilot ship")
 			return
@@ -257,15 +265,15 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		else -> string.toIntOrNull() ?: fail { "&cInvalid X or Z coordinate! Must be a number." }
 	}
 
-	private val jumpFieldGeneratorCooldown = object : PerPlayerCooldown(5L, TimeUnit.MINUTES) {
+	private val jumpFieldGeneratorCooldown = object : PerPlayerCooldown(2L, TimeUnit.MINUTES) {
 		override fun cooldownRejected(player: UUID) {
 			Bukkit.getPlayer(player)?.userError("Your jump field generator cannot activate that frequently!")
 		}
 	}
 
 	@CommandAlias("jump")
-	@CommandCompletion("auto|@planetsInWorld|@hyperspaceGatesInWorld|@bookmarks|@spaceWorlds|@onlineNationMembers")
-	@Description("Jump to a set of coordinates, a hyperspace beacon, a planet, another system or a member of your nation")
+	@CommandCompletion("auto|@planetsInWorld|@hyperspaceGatesInWorld|@bookmarks|@jumpPlayerDestinations")
+	@Description("Jump to coordinates, a hyperspace beacon, a planet, or an online fleet or nation member")
 	fun onJump(sender: Player, destination: String, @Optional hyperdriveTier: Int?) {
 		val separated = destination.split(",")
 		if (separated.size == 2 && separated.all { runCatching { it.toInt() }.isSuccess }) {
@@ -307,7 +315,12 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		}
 
 		val otherPlayer = Bukkit.getPlayer(destination)
+		val senderFleet = Fleets.findByMember(sender)
 		val otherFleet = if (otherPlayer != null) Fleets.findByMember(otherPlayer) else null
+		val senderNation = PlayerCache[sender].nationOid
+		val isAccessiblePlayerDestination = otherPlayer != null &&
+			((senderFleet != null && otherFleet == senderFleet) ||
+				(senderNation != null && PlayerCache[otherPlayer].nationOid == senderNation))
 
 		val destinationPos = Space.getPlanet(destination)?.let {
 			// Check if the destination is a planet
@@ -333,8 +346,8 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 				it.y,
 				it.z
 			)
-		} ?: if (otherPlayer != null && otherFleet != null && otherFleet == Fleets.findByMember(sender)) {
-			// Check if the destination is a fleet member
+		} ?: if (isAccessiblePlayerDestination) {
+			// Check if the destination is an online fleet or nation member
 			otherPlayer.location.let {
 				Pos(it.world.name, it.x.toInt(), it.y.toInt(), it.z.toInt())
 			}
@@ -375,9 +388,6 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 					sender.userError("Cannot jump to a player in a different space region!")
 					sender.sendRichMessage(addToRouteMessage)
 					return
-				} else if (starship.world.ion.hasFlag(WorldFlag.CORE_REGION_WORLD)) {
-					sender.userError("You cannot jump to a beacon from a core world!")
-					return
 				}
 			} else {
 				// Sender was not jumping to a player, always fail and ask to add to route
@@ -389,12 +399,12 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		val x = destinationPos.x
 		val z = destinationPos.z
 
-		if (otherPlayerStarship != null) {
+		if (otherPlayerStarship != null && otherPlayerStarship.isJumpBeaconOn) {
 			// Jump beacon jump
 			jumpFieldGeneratorCooldown.tryExec(sender) {
 				tryJump(
 					starship, x, z, destinationPos.bukkitWorld(), maxRange, sender, hyperdriveTier,
-					beaconTarget = if (otherPlayerStarship.isJumpBeaconOn) otherPlayer else null
+					beaconTarget = otherPlayer
 				)
 			}
 		} else {
@@ -403,7 +413,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		}
 	}
 
-	private val jumpBeaconCooldown = object : PerPlayerCooldown(5L, TimeUnit.MINUTES) {
+	private val jumpBeaconCooldown = object : PerPlayerCooldown(2L, TimeUnit.MINUTES) {
 		override fun cooldownRejected(player: UUID) {
 			Bukkit.getPlayer(player)?.userError("Your jump beacon cannot switch on/off that frequently!")
 		}
@@ -426,11 +436,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 
 		failIf(starship.isDirectControlEnabled || starship.isMoving || StarshipCruising.isCruising(starship)) { "You cannot use a jump beacon while moving!" }
 
-		failIf(starship.world.hasFlag(WorldFlag.DOMINION_TRADE_WORLD)) { "You cannot activate a jump beacon in a trade world!" }
-
 		failIf(!starship.world.hasFlag(WorldFlag.SPACE_WORLD)) { "You can only activate jump beacons in space!" }
-
-		failIf(starship.world.hasFlag(WorldFlag.CORE_REGION_WORLD)) { "You cannot activate a jump beacon in a core world!" }
 
 		jumpBeaconCooldown.tryExec(sender) {
 			starship.enableJumpBeacon()
@@ -448,13 +454,13 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 			return
 		}
 
-		val targetStarship = ActiveStarships.getByIdentifier(identifier) ?: fail { "No ship found with identifier $identifier!" }
-		if (targetStarship == starship) fail { "Cannot disrupt your own ship!" }
-		if (starship.disruptorTarget == targetStarship) fail { "Already disrupting ${targetStarship.identifier}!" }
-		if (starship.isInterdicting) fail { "Cannot interdict and disrupt at the same time!" }
+		val targetStarship = ActiveStarships.getByIdentifier(identifier)
 
-
-		Interdiction.findDisruptor(starship) ?: fail { "Intact Disruptor not found!" }
+		//only allow disruptions to ships within your interdiction range, in the same world, and only if its an actual ship
+		if (targetStarship == null || starship.world != targetStarship.world || starship.centerOfMass.distance(targetStarship.centerOfMass) > starship.interdictionRange) {
+			starship.setIsDisrupting(null)
+			return
+		}
 
 		// This sets the disruption target so that it continuously checks and applies, but does not actually
 		// disrupt unless the below conditions are met
@@ -504,7 +510,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 			}
 
 		failIf(!hyperdrive.hasFuel()) {
-			"Insufficient chetherite, need ${Hyperspace.getHyperMatterAmount(starship)} in each hopper"
+			"Insufficient chetherite, need ${Hyperspace.getHyperMatterAmount(starship)} in each hopper/inventory"
 		}
 
 		val currentWorld = starship.world
@@ -589,7 +595,7 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		val origin: Vector = starship.centerOfMass.toVector()
 		val distance: Double = distance(origin.x, 0.0, origin.z, x1.toDouble(), 0.0, z1.toDouble())
 
-		if (distance > maxRange) {
+		if (distance > maxRange && destinationWorld == starship.world) {
 			val (normalizedX, _, normalizedZ) = normalize(x1 - origin.x, 0.0, z1 - origin.z)
 			x1 = (normalizedX * maxRange + origin.x).roundToInt()
 			z1 = (normalizedZ * maxRange + origin.z).roundToInt()
@@ -731,17 +737,16 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 		failIf(!starship.isDirectControlEnabled && !isHoldingController(sender)) {
 			"You need to hold a starship controller to enable direct control"
 		}
-		/*
-		if (starship.initialBlockCount > StarshipType.DESTROYER.maxSize) {
-			sender.serverError(
-				"Only ships of size ${StarshipType.DESTROYER.maxSize} or less can use direct control, " +
-					"this is mostly a performance thing, and will probably change in the future."
-			)
-			return
-		}
-		 */
 
 		starship.setDirectControlEnabled(!starship.isDirectControlEnabled)
+	}
+
+	@CommandAlias("cruisecontrol|cc|CC")
+	@Suppress("unused")
+	fun onCruiseControl(sender: Player){
+		val starship = getStarshipPiloting(sender)
+
+		starship.setDirectCruiseControlEnabled(!starship.isDirectCruiseControlEnable)
 	}
 
 	@Suppress("unused")
@@ -814,6 +819,9 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 			else -> ActiveStarships.all()
 		}
 
+		//map of system name to amount of ships found.
+		val map = mutableMapOf<String, Int>()
+
 		for (starship in starships) {
 			val controller = starship.controller
 
@@ -842,13 +850,16 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 				else -> controller.pilotName
 			}
 
+			map[starship.world.ion.getSpaceRegion().name] = (map[starship.world.ion.getSpaceRegion().name]?:0) + 1
+		}
+		for((world, amount) in map){
 			val line = template(
-				"A ship is being piloted in {0}",
+				"{0}: {1} piloted",
 				color = HE_LIGHT_GRAY,
 				paramColor = WHITE,
 				useQuotesAroundObjects = true,
-				starship.world.ion.getSpaceRegion().name
-			)//.hoverEvent(ofChildren(text("${starship.initialBlockCount} block "), starship.type.displayNameComponent)) hide block count and class
+				world.lowercase().replaceFirstChar { it.uppercase() }, amount
+			)
 
 			sender.sendMessage(line)
 		}
@@ -866,46 +877,6 @@ object MiscStarshipCommands : net.horizonsend.ion.server.command.SLCommand() {
 
 		if (beacon != null) {
 			val other = beacon.exits?.randomOrNull() ?: beacon.destination
-			val destinationWorld = other.bukkitWorld()
-
-			// Gate tax check
-			if (destinationWorld.hasFlag(WorldFlag.DOMINION_WORLD)) {
-				val tradeWorldTerritory = Regions.getAllOf<RegionDominionTerritory>()
-					.firstOrNull { it.world == destinationWorld.name }
-				val ownerNationId = tradeWorldTerritory?.nation
-
-				if (ownerNationId != null) {
-					val ownerTerritoryCount = Regions.getAllOf<RegionDominionTerritory>()
-						.count { it.nation == ownerNationId }
-
-					if (ownerTerritoryCount >= 5) {
-						if (!VAULT_ECO.has(sender, GATE_TAX_AMOUNT)) {
-							sender.userError("You cannot afford the ${GATE_TAX_AMOUNT.toCreditsString()} gate tax to enter ${destinationWorld.name}!")
-							return
-						}
-
-						// Reset daily cap if 24 hours have passed
-						val lastReset = dailyGateTaxResetTime[ownerNationId] ?: 0L
-						if (System.currentTimeMillis() - lastReset > TimeUnit.DAYS.toMillis(1)) {
-							dailyGateTaxCollected[ownerNationId] = 0.0
-							dailyGateTaxResetTime[ownerNationId] = System.currentTimeMillis()
-						}
-
-						val currentCollected = dailyGateTaxCollected[ownerNationId] ?: 0.0
-
-						if (currentCollected < GATE_TAX_DAILY_CAP) {
-							val actualTax = minOf(GATE_TAX_AMOUNT, GATE_TAX_DAILY_CAP - currentCollected)
-							VAULT_ECO.withdrawPlayer(sender, actualTax)
-							Nation.deposit(ownerNationId, actualTax.toInt())
-							dailyGateTaxCollected[ownerNationId] = currentCollected + actualTax
-							sender.information("Paid ${actualTax.toCreditsString()} gate tax to enter ${destinationWorld.name}.")
-						} else {
-							// Cap reached, no tax but still allow jump
-							sender.information("Gate tax cap reached for ${destinationWorld.name}, no tax charged.")
-						}
-					}
-				}
-			}
 
 			tryJump(ship, other.x, other.z, other.bukkitWorld(), Int.MAX_VALUE, sender, null)
 			ship.beacon = null

@@ -120,6 +120,7 @@ val Material.isFence: Boolean get() = FENCE_TYPES.contains(this)
 val FENCE_GATE_TYPES = getMatchingMaterials { it.name.endsWith("_FENCE_GATE") }
 
 val SHELF_TYPES = getMatchingMaterials { it.name.endsWith("_SHELF") }
+val Material.isShelf: Boolean get() = SHELF_TYPES.contains(this)
 
 val WALL_TYPES = getMatchingMaterials { it.name.endsWith("_WALL") }
 val Material.isWall: Boolean get() = WALL_TYPES.contains(this)
@@ -235,6 +236,14 @@ val Material.isChiseledCopper get() = ALL_CHISELED_COPPER_TYPES.contains(this)
 val PIPED_INVENTORY_TYPES = enumSetOf(
 	Material.CHEST,
 	Material.TRAPPED_CHEST,
+	Material.COPPER_CHEST,
+	Material.EXPOSED_COPPER_CHEST,
+	Material.WEATHERED_COPPER_CHEST,
+	Material.OXIDIZED_COPPER_CHEST,
+	Material.WAXED_COPPER_CHEST,
+	Material.WAXED_EXPOSED_COPPER_CHEST,
+	Material.WAXED_WEATHERED_COPPER_CHEST,
+	Material.WAXED_OXIDIZED_COPPER_CHEST,
 	Material.BARREL,
 	Material.FURNACE,
 	Material.SMOKER,

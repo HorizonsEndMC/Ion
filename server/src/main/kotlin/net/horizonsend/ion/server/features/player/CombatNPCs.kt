@@ -146,7 +146,7 @@ object CombatNPCs : IonServerComponent(true) {
 			event.drops.addAll(drops)
 
 			destroyNPC(npc)
-			SLXP.addPowerAsync(playerId, -5)
+			SLXP.addPowerAsync(playerId, -10)
 			if (killer is Player) SLXP.addPowerAsync(killer.uniqueId, 2)
 
 			Tasks.async {

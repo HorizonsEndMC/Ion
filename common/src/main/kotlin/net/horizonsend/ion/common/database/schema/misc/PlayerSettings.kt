@@ -11,7 +11,7 @@ import org.litote.kmongo.id.StringId
 data class PlayerSettings(
 	override val _id: StringId<PlayerSettings>,
 
-	var contactsDistance: Int = 2500,
+	var contactsDistance: Int = MAX_CONTACTS_DISTANCE,
 	var contactsMaxNameLength: Int = 64,
 	var contactsSort: Int = 0,
 	var contactsColoring: Int = 0,
@@ -46,6 +46,7 @@ data class PlayerSettings(
 	var rotateCompass: Boolean = false,
 	var combatTimerEnabled: Boolean = true,
 	var dynmapTransponderEnabled: Boolean = true,
+	var shareLocationToAllies: Boolean = false,
 
 	var hudPlanetsImage: Boolean = true,
 	var hudPlanetsSelector: Boolean = true,
@@ -57,14 +58,19 @@ data class PlayerSettings(
 	var showItemSearchItem: Boolean = true,
 	var protectionMessagesEnabled: Boolean = true,
 	var useAlternateDCCruise: Boolean = false,
+	var cruiseControlMovementMode: Int = 0,
+	var cruiseControlVariableSpeedHotbar: Boolean = false,
 	var dcRefreshRate: Int = -1,
 	var enableAdditionalSounds: Boolean = true,
 	var soundCruiseIndicator: Int = 0,
 	var enableCombatTimerAlerts: Boolean = true,
+	var releaseTouchVerification: Boolean = true,
 	var hitmarkerOnHull: Boolean = true,
 	var hitmarkerOnShield: Boolean = true,
 	var flareTime: Int = 5,
 	var useAlternateShieldHitParticle : Boolean = false,
+	var playerRotateWithShip: Boolean = true,
+	var tertiaryButtonControl: Int = 0,
 
 	var shortenChatChannels: Boolean = false,
 
@@ -96,10 +102,18 @@ data class PlayerSettings(
 	var fleetStatus: Boolean = true,
 	var chestShopDisplays: Boolean = true,
 	var miningLaserEffectLevel: Int = 3,
+	var doLightUpdates: Boolean = true,
+	var commandBurst: Int = 0,
+	var gaussCannons: Int = 0,
+	var autoCannons: Int = 0,
+
 	var hudIconStarships: Boolean = true,
 	var hudIconSize: Int = 5,
+	var miningLasersTrackCursor: Boolean = false,
 ) : DbObject {
 	companion object : DbObjectCompanion<PlayerSettings, StringId<PlayerSettings>>(PlayerSettings::class, setup = {}) {
+		const val MAX_CONTACTS_DISTANCE = 2500
+
 		fun create(id: StringId<PlayerSettings>): InsertOneResult = trx { session ->
 			require(col.none(session, PlayerSettings::_id eq id))
 

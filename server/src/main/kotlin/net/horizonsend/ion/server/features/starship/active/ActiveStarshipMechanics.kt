@@ -153,7 +153,7 @@ object ActiveStarshipMechanics : IonServerComponent() {
 		}
 	}
 
-	const val SUPERCAPITAL_FUEL_CONSUMPTION = 9
+	const val SUPERCAPITAL_FUEL_CONSUMPTION = 4
 
 	private fun handleSupercapitalMechanics() {
 		// Consume fuel
@@ -200,7 +200,9 @@ object ActiveStarshipMechanics : IonServerComponent() {
 		ActiveStarships.all().filter {
 			(it.type == StarshipType.MISSILE_CRUISER ||
 			it.type == StarshipType.LOGISTICS_CRUISER ||
-			it.type == StarshipType.LANCER_BATTLECRUISER) &&
+			it.type == StarshipType.LANCER_BATTLECRUISER ||
+			it.type == StarshipType.INDUSTRIAL_COMMAND_SHIP ||
+			it.type == StarshipType.JUMP_FREIGHTER) &&
 			!it.world.ion.hasFlag(WorldFlag.NO_SUPERCAPITAL_REQUIREMENTS) }.forEach { ship ->
 			if (ship.subsystems.filterIsInstance<LargeReactorSubsystem>().none { it.isIntact() }) {
 				ship.alert("All reactors are down, ship explosion imminent!")
@@ -446,7 +448,7 @@ object ActiveStarshipMechanics : IonServerComponent() {
 	 * Map visibility check
 	 */
 	private fun isInPOI(player: Player, starship: ActiveControlledStarship?): Boolean {
-		if (starship?.type == StarshipType.RECON_STARFIGHTER) return false
+		if (starship?.type?.balancing?.dynmapVisibility == false) return false
 
 		val beacons = ConfigurationFiles.serverConfiguration().beacons
 			.filter { it.spaceLocation.world == player.world.name }
@@ -466,7 +468,7 @@ object ActiveStarshipMechanics : IonServerComponent() {
 	 * Second, important visibility check (basically only for combat)
 	 */
 	private fun isInSuperPOI(player: Player, starship: ActiveControlledStarship?): Boolean {
-		if (starship?.type == StarshipType.RECON_STARFIGHTER) return false
+		if (starship?.type?.balancing?.dynmapVisibility == false) return false
 		return CombatTimer.isPvpCombatTagged(player)
 	}
 

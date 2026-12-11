@@ -1,11 +1,16 @@
-package net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile
+package net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.missiles
 
+import net.horizonsend.ion.common.extensions.userErrorAction
 import net.horizonsend.ion.common.utils.miscellaneous.randomDouble
-import net.horizonsend.ion.server.configuration.starship.StarshipTrackingProjectileBalancing
+import net.horizonsend.ion.server.configuration.starship.EMPMissileBalancing
 import net.horizonsend.ion.server.features.client.display.modular.ItemDisplayContainer
 import net.horizonsend.ion.server.features.client.display.teleportDuration
 import net.horizonsend.ion.server.features.custom.items.util.ItemFactory
+import net.horizonsend.ion.server.features.starship.active.ActiveStarship
 import net.horizonsend.ion.server.features.starship.damager.Damager
+import net.horizonsend.ion.server.features.starship.status_effects.StarshipStatusEffect
+import net.horizonsend.ion.server.features.starship.status_effects.StarshipStatusEffectTypes
+import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.TrackingLaserProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.source.ProjectileSource
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.circlePoints
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.lerp
@@ -17,40 +22,40 @@ import org.bukkit.block.BlockFace
 import org.bukkit.damage.DamageType
 import org.bukkit.util.Vector
 
-class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
+class EMPMissileProjectile(
     source: ProjectileSource,
     name: Component,
     loc: Location,
     val dir: Vector,
     val initialDir: Vector,
-    override val balancing: B,
     shooter: Damager,
     var face: BlockFace, //Up = true, down = false
     originalTarget: Vector,
     baseAimDistance: Int
-) : TrackingLaserProjectile<B>(source, name, loc, dir, shooter, originalTarget, baseAimDistance, DamageType.GENERIC) {
+) : TrackingLaserProjectile<EMPMissileBalancing.EMPMissileProjectileBalancing>(source, name, loc, dir, shooter, originalTarget, baseAimDistance, DamageType.GENERIC) {
 	var flightPath1Completed = false
 	var flightPath2Completed = false
 	var age = 0
-	val delayMillis: Int = 150
 
-	val item = ItemFactory.Preset.unStackableCustomItem("projectile/activated_heavy_missile").construct()
+	val item by lazy{ ItemFactory.Preset.unStackableCustomItem("projectile/activated_emp_missile").construct()}
 	override val color: Color = Color.ORANGE
 
 	init {
 		track = false
 	}
 
-	private val container = ItemDisplayContainer(
-        source.getWorld(),
-        2.0F,
-        loc.toVector(),
-        dir,
-        item,
-        interpolation = 2
-    ).apply {
-		getEntity().transformationInterpolationDuration = 2
-		getEntity().teleportDuration = 2
+	private val container by lazy {
+		ItemDisplayContainer(
+			source.getWorld(),
+			1.0F,
+			loc.toVector(),
+			dir.clone().multiply(-1),
+			item,
+			interpolation = 2
+		).apply {
+			getEntity().transformationInterpolationDuration = 2
+			getEntity().teleportDuration = 2
+		}
 	}
 
 	override fun tick() {
@@ -61,7 +66,7 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 
 				initialDir.clone().multiply(1) // make the projectile launch parallel from the launcher, and slower
 
-			if (distance > 30) {
+			if (distance > 10) {
 				distance = 0.0
 				flightPath1Completed = true
 				track = true
@@ -86,7 +91,7 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 
 	override fun moveVisually(oldLocation: Location, newLocation: Location, travel: Double) {
 		container.position = location.toVector()
-		container.heading = direction.clone()
+		container.heading = direction.clone().multiply(1)
 		container.update()
 
 		/*for (lineLoc in oldLocation.alongVector(newLocation.toVector().subtract(oldLocation.toVector()), 5)) {
@@ -124,9 +129,6 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 		}
 	}
 
-
-	override var speed = balancing.speed
-
 	override fun onDespawn() {
 		container.remove()
 	}
@@ -141,10 +143,10 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 	}
 
 	override fun onImpact() {
-		for (loc in location.circlePoints(2.0, 30, direction)) {
+		for (loc in location.circlePoints(2.0, 20, direction)) {
 			val radialVector = loc.toVector().subtract(location.toVector()).normalize()
 			loc.world.spawnParticle(
-				Particle.CLOUD,
+				Particle.SOUL_FIRE_FLAME,
 				location,
 				0,
 				radialVector.x,
@@ -156,14 +158,14 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 			)
 		}
 
-		(0 until 20).forEach { _ ->
+		(0 until 15).forEach { _ ->
 			val angle = Math.PI / 12
 			val opposite = direction.clone().multiply(-1)
 				.rotateAroundX(randomDouble(-angle, angle))
 				.rotateAroundY(randomDouble(-angle, angle))
 				.rotateAroundZ(randomDouble(-angle, angle))
 			location.world.spawnParticle(
-				Particle.FLAME,
+				Particle.SOUL_FIRE_FLAME,
 				location,
 				0,
 				opposite.x,
@@ -175,7 +177,7 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 			)
 		}
 
-		(0 until 40).forEach { _ ->
+		(0 until 30).forEach { _ ->
 			val angle = Math.PI / 6
 			val opposite = direction.clone().multiply(-1)
 				.rotateAroundX(randomDouble(-angle, angle))
@@ -193,6 +195,20 @@ class RapidHeavyMissileProjectile<B : StarshipTrackingProjectileBalancing>(
 				true
 			)
 		}
+	}
 
+	override fun onImpactStarship(starship: ActiveStarship, impactLocation: Location) {
+		if (starship.initialBlockCount > 4500) return
+		val shieldPenalty = balancing.effectStrength
+
+		starship.addStatusEffect(
+            StarshipStatusEffect(
+                StarshipStatusEffectTypes.SHIELD_WEAKNESS,
+                shieldPenalty,
+                balancing.effectDurationMillis,
+                shooter.starship
+            )
+		)
+		starship.userErrorAction("Shields weakened by ${(shieldPenalty * 100).toInt()}%!")
 	}
 }

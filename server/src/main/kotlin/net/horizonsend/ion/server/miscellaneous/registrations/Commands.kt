@@ -24,12 +24,14 @@ import net.horizonsend.ion.server.command.economy.EcoStationCommand
 import net.horizonsend.ion.server.command.economy.TradeDebugCommand
 import net.horizonsend.ion.server.command.misc.AIOpponentCommand
 import net.horizonsend.ion.server.command.starship.ai.AIHeatCommand
+import net.horizonsend.ion.server.command.starship.ai.IonAggroToggleCommand
 import net.horizonsend.ion.server.command.misc.BlockCommand
 import net.horizonsend.ion.server.command.misc.BountyAdminCommand
 import net.horizonsend.ion.server.command.misc.BountyCommand
 import net.horizonsend.ion.server.command.misc.ChatCommand
 import net.horizonsend.ion.server.command.misc.CombatTimerCommand
 import net.horizonsend.ion.server.command.misc.DyeCommand
+import net.horizonsend.ion.server.command.misc.DiscordBlockCommand
 import net.horizonsend.ion.server.command.misc.EncounterStatusCommand
 import net.horizonsend.ion.server.command.misc.GToggleCommand
 import net.horizonsend.ion.server.command.misc.GlobalGameRuleCommand
@@ -44,6 +46,7 @@ import net.horizonsend.ion.server.command.misc.RegenerateCommand
 import net.horizonsend.ion.server.command.misc.ShipFactoryCommand
 import net.horizonsend.ion.server.command.misc.ShuttleCommand
 import net.horizonsend.ion.server.command.misc.SuicideCommand
+import net.horizonsend.ion.server.command.misc.DisposalCommand
 import net.horizonsend.ion.server.command.misc.TransponderCommand
 import net.horizonsend.ion.server.command.misc.TransportDebugCommand
 import net.horizonsend.ion.server.command.nations.NationCommand
@@ -64,12 +67,15 @@ import net.horizonsend.ion.server.command.nations.stationZones.StationPlotComman
 import net.horizonsend.ion.server.command.nations.stationZones.StationZoneCommand
 import net.horizonsend.ion.server.command.progression.AdvanceAdminCommand
 import net.horizonsend.ion.server.command.progression.BuyXPCommand
+import net.horizonsend.ion.server.command.progression.PrestigeCommand
+import net.horizonsend.ion.server.command.economy.BuyChetheriteCommand
 import net.horizonsend.ion.server.command.progression.XPCommand
 import net.horizonsend.ion.server.command.qol.BlockStatsCommand
 import net.horizonsend.ion.server.command.qol.CalcExpCommand
 import net.horizonsend.ion.server.command.qol.CheckCryoCommand
 import net.horizonsend.ion.server.command.qol.CheckProtectionCommand
 import net.horizonsend.ion.server.command.qol.ContainerCommand
+import net.horizonsend.ion.server.command.qol.CustomBlockCopyPasteFixCommand
 import net.horizonsend.ion.server.command.qol.DisplayShieldsCommand
 import net.horizonsend.ion.server.command.qol.EnableOrbitBreakingCommand
 import net.horizonsend.ion.server.command.qol.EnableStationBreakingCommand
@@ -101,6 +107,7 @@ import net.horizonsend.ion.server.features.waypoint.command.WaypointCommand
 
 val commands: List<SLCommand> = listOf(
 	GToggleCommand,
+	DiscordBlockCommand,
 	TransponderCommand,
 	PlayerInfoCommand,
 	DyeCommand,
@@ -111,6 +118,7 @@ val commands: List<SLCommand> = listOf(
 	TransportDebugCommand,
 	ShuttleCommand,
 	BuyXPCommand,
+	BuyChetheriteCommand,
 	RainbowProjectileCommand,
 
 	SettlementCommand,
@@ -138,6 +146,7 @@ val commands: List<SLCommand> = listOf(
 
 	AdvanceAdminCommand,
 	XPCommand,
+	PrestigeCommand,
 
 	PlanetCommand,
 	StarCommand,
@@ -155,6 +164,7 @@ val commands: List<SLCommand> = listOf(
 	StarshipDebugCommand,
 	AIDebugCommand,
 	AIHeatCommand,
+	IonAggroToggleCommand,
 	AIOpponentCommand,
 	EncounterStatusCommand,
 	StarshipCommand,
@@ -176,6 +186,7 @@ val commands: List<SLCommand> = listOf(
 	CalcExpCommand,
 	CheckProtectionCommand,
 	FixExtractorsCommand,
+	CustomBlockCopyPasteFixCommand,
 	SetPowerCommand,
 	RegenerateCommand,
 	RemoveGhostShipCommand,
@@ -205,6 +216,7 @@ val commands: List<SLCommand> = listOf(
     ForbiddenBlocksCommand,
 	IonSitCommand,
 	SuicideCommand,
+	DisposalCommand,
 	StructureCreator,
 	ModelCreator,
 	NavigationCommand,

@@ -36,6 +36,8 @@ import net.horizonsend.ion.server.features.starship.active.ActiveStarships
 import net.horizonsend.ion.server.features.starship.control.movement.PlayerStarshipControl.isHoldingController
 import net.horizonsend.ion.server.features.starship.event.StarshipComputerOpenMenuEvent
 import net.horizonsend.ion.server.features.starship.hyperspace.HyperspaceBeaconManager
+import net.horizonsend.ion.server.features.world.IonWorld.Companion.hasFlag
+import net.horizonsend.ion.server.features.world.WorldFlag
 import net.horizonsend.ion.server.listener.misc.ProtectionListener.isRegionDenied
 import net.horizonsend.ion.server.miscellaneous.utils.PerPlayerCooldown
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
@@ -88,7 +90,7 @@ object StarshipComputers : IonServerComponent() {
 		}
 
 		val starship = PilotedStarships[player]
-		if (starship != null && starship.isDirectControlEnabled) {
+		if (starship != null && (starship.isDirectControlEnabled || starship.isDirectCruiseControlEnable)) {
 			player.userErrorActionMessage("Cannot interact with starship computer while in Direct Control!")
 			return
 		}
@@ -146,10 +148,14 @@ object StarshipComputers : IonServerComponent() {
 
 	private fun createComputer(player: Player, block: Block) {
 		// Allow computers within an NPC space station that is not protected to be detected
+		// guh maybe gutin was right, i'd rather deal with the player reports of people stealing ships over
+		// noobs getting messed up after server crashes and their ship gets undetected
+		/*
 		if (Regions.find(block.location).none { it is RegionNPCSpaceStation && !it.isProtected }
 			&& isRegionDenied(player, block.location)) {
 			return player.userError("You can only detect computers in territories you can access.")
 		}
+		 */
 
 		DeactivatedPlayerStarships.createPlayerShipAsync(block.world, block.x, block.y, block.z, player.uniqueId) {
 			player.successActionMessage("Registered starship computer!")
@@ -201,7 +207,8 @@ object StarshipComputers : IonServerComponent() {
 			|| (isNationMemberOfTerritory(player, data) && hasPermission(player.slPlayerId, NationRole.Permission.TAKE_SHIP_OWNERSHIP)) // passing this implies the player is part of the nation
 			|| (isMemberOfStation(player, data)?.hasPermission(player.slPlayerId, SpaceStationCache.SpaceStationPermission.MANAGE_STATION) == true) // passing this implies the player has access to a station
 			|| (isInsideUnprotectedNpcStation(data)) // Starship data is inside an NPC space station
-			|| (isNearbyHyperspaceBeacon(data))) // Starship data is nearby a beacon
+			|| (isNearbyHyperspaceBeacon(data)) // Starship data is nearby a beacon
+			|| (isInTradeWorldTerritory(data))) // Starship data is in a trade world
 	}
 
 	fun takeOwnership(player: Player, data: PlayerStarshipData) {
@@ -315,5 +322,9 @@ object StarshipComputers : IonServerComponent() {
 				false
 			}
 		} ?: false
+	}
+
+	private fun isInTradeWorldTerritory(data: PlayerStarshipData): Boolean {
+		return data.bukkitWorld().hasFlag(WorldFlag.DOMINION_TRADE_WORLD)
 	}
 }

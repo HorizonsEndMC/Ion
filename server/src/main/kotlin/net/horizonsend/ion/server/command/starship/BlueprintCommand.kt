@@ -12,6 +12,7 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard
 import com.sk89q.worldedit.math.BlockVector3
 import com.sk89q.worldedit.world.block.BlockState
 import net.horizonsend.ion.common.database.cache.nations.NationCache
+import net.horizonsend.ion.common.database.cache.nations.SettlementCache
 import net.horizonsend.ion.common.database.schema.misc.SLPlayer
 import net.horizonsend.ion.common.database.schema.misc.SLPlayerId
 import net.horizonsend.ion.common.database.schema.starships.Blueprint
@@ -19,7 +20,10 @@ import net.horizonsend.ion.common.database.schema.starships.PlayerStarshipData
 import net.horizonsend.ion.common.database.slPlayerId
 import net.horizonsend.ion.common.extensions.success
 import net.horizonsend.ion.common.extensions.userError
+import net.horizonsend.ion.common.utils.text.BACKGROUND_EXTENDER
 import net.horizonsend.ion.common.utils.text.isAlphanumeric
+import net.horizonsend.ion.common.utils.text.miniMessage
+import net.horizonsend.ion.server.features.gui.GuiText
 import net.horizonsend.ion.server.features.progression.Levels
 import net.horizonsend.ion.server.features.starship.DeactivatedPlayerStarships
 import net.horizonsend.ion.server.features.starship.PilotedStarships
@@ -31,6 +35,7 @@ import net.horizonsend.ion.server.features.starship.StarshipType
 import net.horizonsend.ion.server.features.starship.factory.PrintItem
 import net.horizonsend.ion.server.features.starship.factory.StarshipFactories
 import net.horizonsend.ion.server.gui.invui.misc.BlueprintMenu
+import net.horizonsend.ion.server.gui.invui.misc.util.input.ItemMenu
 import net.horizonsend.ion.server.miscellaneous.registrations.ShipFactoryMaterialCosts
 import net.horizonsend.ion.server.miscellaneous.utils.Notify
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
@@ -42,6 +47,9 @@ import net.horizonsend.ion.server.miscellaneous.utils.nms
 import net.horizonsend.ion.server.miscellaneous.utils.placeSchematicEfficiently
 import net.horizonsend.ion.server.miscellaneous.utils.slPlayerId
 import net.horizonsend.ion.server.miscellaneous.utils.toBukkitBlockData
+import net.horizonsend.ion.server.miscellaneous.utils.updateDisplayName
+import net.horizonsend.ion.server.miscellaneous.utils.updateLore
+import net.kyori.adventure.text.Component.text
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.minecraft.world.level.block.EntityBlock
 import org.bukkit.Location
@@ -70,9 +78,9 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 			val slPlayerId = player.slPlayerId
 			Blueprint.col.find(
 				or(
-					Blueprint::owner eq slPlayerId,
 					Blueprint::trustedPlayers contains slPlayerId,
-					Blueprint::trustedNations contains SLPlayer[slPlayerId]?.nation
+					Blueprint::trustedNations contains SLPlayer[slPlayerId]?.nation,
+					Blueprint::trustedSettlements contains SLPlayer[slPlayerId]?.settlement
 				)
 			).map { it.name }.toList()
 		}
@@ -96,8 +104,11 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 
 	@Subcommand("save")
 	fun onSave(sender: Player, name: String, @Optional confirm: String?) = asyncCommand(sender) {
+		failIf(confirm != "confirm") {
+			"YOUR BLUEPRINT IS NOT SAVED. READ THIS NOTICE FIRST!\nTo save a blueprint, you must acknowledge that you understand that you cannot save blueprints for any purpose of, for example, copying ship designs, or basically saving blueprints of any ships that you didn't design or get permission from the designer to save. This also applies to schematica and similar mods. To acknowledge this, do /blueprint save <name> confirm.\nYOUR BLUEPRINT IS NOT SAVED. READ THIS NOTICE FIRST!"
+		}
+
 		val createNew = Blueprint.none(and(Blueprint::owner eq sender.slPlayerId, Blueprint::name eq name))
-		// TODO: confirm accept rules
 		val slPlayerId = sender.slPlayerId
 		val starship = getStarshipPiloting(sender)
 
@@ -135,29 +146,34 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 			saveBlueprint(blueprint)
 			sender.success("Updated blueprint $name")
 		}
-
-		failIf(confirm != "confirm") {
-			"To save a blueprint, you must acknowledge that you understand that you cannot save blueprints for any purpose of, for example, copying ship designs, or basically saving blueprints of any ships that you didn't design or get permission from the designer to save. This also applies to schematica and similar mods. To acknowledge this, do /blueprint save <name> confirm."
-		}
 	}
 
+	/**
+	 * Gets the blueprint with the given [name] for the given [sender].
+	 *
+	 * There should not be any duplicates as [onSave] should handle updating existing blueprints.
+	 */
 	private fun getBlueprint(sender: SLPlayerId, name: String): Blueprint {
 		return Blueprint.find(and(Blueprint::owner eq sender, Blueprint::name eq name)).first()
 			?: fail { "You don't have a blueprint named $name." }
 	}
 
-	private fun getSharedBlueprint(sender: SLPlayerId, name: String): Blueprint {
+	/**
+	 * Gets all blueprints with the given [name] that are shared to [sender].
+	 *
+	 * There may be duplicates as other people may have shared the same blueprint with this user.
+	 */
+	private fun getSharedBlueprints(sender: SLPlayerId, name: String): Set<Blueprint> {
 		return Blueprint.find(
 			and(
 				or(
-					Blueprint::owner eq sender,
 					Blueprint::trustedPlayers contains sender,
-					Blueprint::trustedNations contains SLPlayer[sender]?.nation
+					Blueprint::trustedNations contains SLPlayer[sender]?.nation,
+					Blueprint::trustedSettlements contains SLPlayer[sender]?.settlement
 				),
 				Blueprint::name eq name
-			)).first()
-			?: fail { "You don't have a shared blueprint named $name." }
-
+			)
+		).toSet()
 	}
 
 	private fun saveBlueprint(blueprint: Blueprint) {
@@ -199,10 +215,13 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 		list.add("<gray>Cost<dark_gray>: <gold>$$cost")
 		list.add("<gray>Class<dark_gray>: <light_purple>${blueprint.type}")
 		if (blueprint.trustedPlayers.isNotEmpty()) {
-			list.add("<gray>Trusted Players<dark_gray>: <aqua>${blueprint.trustedPlayers.joinToString { getPlayerName(it) }}}")
+			list.add("<gray>Trusted Players<dark_gray>: <aqua>${blueprint.trustedPlayers.joinToString { getPlayerName(it) }}")
 		}
 		if (blueprint.trustedNations.isNotEmpty()) {
 			list.add("<gray>Trusted Nations<dark_gray>: <aqua>${blueprint.trustedNations.joinToString { NationCache[it].name }}")
+		}
+		if (blueprint.trustedSettlements.isNotEmpty()) {
+			list.add("<gray>Trusted Settlements<dark_gray>: <aqua> ${blueprint.trustedSettlements.joinToString { SettlementCache[it].name }}")
 		}
 		return list
 	}
@@ -218,8 +237,8 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@Suppress("Unused")
-	@Subcommand("list")
-	fun onList(sender: Player) = asyncCommand(sender) {
+	@Subcommand("list personal")
+	fun onListPersonal(sender: Player) = asyncCommand(sender) {
 		val slPlayerId = sender.slPlayerId
 
 		failIf(!Blueprint.any(Blueprint::owner eq slPlayerId)) { "You have no blueprints!" }
@@ -231,13 +250,14 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@Suppress("Unused")
-	@Subcommand("listshared")
+	@Subcommand("list shared")
 	fun onListShared(sender: Player) = asyncCommand(sender) {
 		val slPlayerId = sender.slPlayerId
 
 		val accessibleBlueprints = or(
 			Blueprint::trustedPlayers contains slPlayerId,
-			Blueprint::trustedNations contains SLPlayer[slPlayerId]?.nation
+			Blueprint::trustedNations contains SLPlayer[slPlayerId]?.nation,
+			Blueprint::trustedSettlements contains SLPlayer[slPlayerId]?.settlement
 		)
 
 		failIf(!Blueprint.any(accessibleBlueprints)) { "You have no shared blueprints!" }
@@ -253,7 +273,8 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	@CommandPermission("starships.blueprint.list.other")
 	@CommandCompletion("@players")
 	fun onListOther(sender: Player, player: String) = asyncCommand(sender) {
-		val target = SLPlayer[player] ?: fail { "Player $player not found or not online." } // Database lookup so it works when the player is offline
+		val target = SLPlayer[player]
+			?: fail { "Player $player not found or not online." } // Database lookup so it works when the player is offline
 
 		failIf(!Blueprint.any(Blueprint::owner eq target._id)) { "${target.lastKnownName} has no blueprints!" }
 
@@ -264,15 +285,17 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@Suppress("Unused")
-	@Subcommand("listshared other")
+	@Subcommand("list shared other")
 	@CommandPermission("starships.blueprint.list.other")
 	@CommandCompletion("@players")
 	fun onListSharedOther(sender: Player, player: String) = asyncCommand(sender) {
-		val target = SLPlayer[player] ?: fail { "Player $player not found or not online." } // Database lookup so it works when the player is offline
+		val target = SLPlayer[player]
+			?: fail { "Player $player not found or not online." } // Database lookup so it works when the player is offline
 
 		val accessibleBlueprints = or(
 			Blueprint::trustedPlayers contains target._id,
-			Blueprint::trustedNations contains SLPlayer[target._id]?.nation
+			Blueprint::trustedNations contains SLPlayer[target._id]?.nation,
+			Blueprint::trustedSettlements contains SLPlayer[target._id]?.settlement
 		)
 
 		failIf(!Blueprint.any(accessibleBlueprints)) {
@@ -286,30 +309,75 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@Suppress("Unused")
-	@Subcommand("info")
-	@CommandCompletion("@sharedblueprints")
-	fun onInfo(sender: Player, name: String) = asyncCommand(sender) {
+	@Subcommand("info personal")
+	@CommandCompletion("@blueprints")
+	fun onInfoPersonal(sender: Player, name: String) = asyncCommand(sender) {
 		val target = sender.slPlayerId
-		val blueprint = getSharedBlueprint(target, name)
+		val blueprint = getBlueprint(target, name)
 		sender.sendRichMessage(blueprintInfo(blueprint).joinToString("\n"))
 	}
 
 	@Suppress("Unused")
-	@Subcommand("materials")
+	@Subcommand("info shared")
 	@CommandCompletion("@sharedblueprints")
-	fun onMaterials(sender: Player, name: String) = asyncCommand(sender) {
+	fun onInfoShared(sender: Player, name: String) = asyncCommand(sender) {
 		val target = sender.slPlayerId
-		val blueprint = getSharedBlueprint(target, name)
+		val blueprints = getSharedBlueprints(target, name)
+
+		handleMultipleFoundBlueprints(sender, blueprints, name) { player, foundBlueprint ->
+			player.sendRichMessage(blueprintInfo(foundBlueprint).joinToString("\n"))
+		}
+	}
+
+	@Suppress("Unused")
+	@Subcommand("cost personal")
+	@CommandCompletion("@blueprints")
+	fun onCostPersonal(sender: Player, name: String) = asyncCommand(sender) {
+		val target = sender.slPlayerId
+		val blueprint = getBlueprint(target, name)
+		showMaterialCost(sender, blueprint)
+	}
+
+	@Suppress("Unused")
+	@Subcommand("cost shared")
+	@CommandCompletion("@sharedblueprints")
+	fun onCostShared(sender: Player, name: String) = asyncCommand(sender) {
+		val target = sender.slPlayerId
+		val blueprints = getSharedBlueprints(target, name)
+
+		handleMultipleFoundBlueprints(sender, blueprints, name) { player, foundBlueprint ->
+			showMaterialCost(player, foundBlueprint)
+		}
+	}
+
+	@Suppress("Unused")
+	@Subcommand("materials personal")
+	@CommandCompletion("@blueprints")
+	fun onMaterialsPersonal(sender: Player, name: String) = asyncCommand(sender) {
+		val target = sender.slPlayerId
+		val blueprint = getBlueprint(target, name)
 		showMaterials(sender, blueprint)
 	}
 
 	@Suppress("Unused")
-	@Subcommand("load")
-	@CommandPermission("starships.blueprint.load")
+	@Subcommand("materials shared")
 	@CommandCompletion("@sharedblueprints")
-	fun onLoad(sender: Player, name: String) = asyncCommand(sender) {
+	fun onMaterialsShared(sender: Player, name: String) = asyncCommand(sender) {
 		val target = sender.slPlayerId
-		val blueprint = getSharedBlueprint(target, name)
+		val blueprints = getSharedBlueprints(target, name)
+
+		handleMultipleFoundBlueprints(sender, blueprints, name) { player, foundBlueprint ->
+			showMaterials(player, foundBlueprint)
+		}
+	}
+
+	@Suppress("Unused")
+	@Subcommand("load personal")
+	@CommandPermission("starships.blueprint.load")
+	@CommandCompletion("@blueprints")
+	fun onLoadPersonal(sender: Player, name: String) = asyncCommand(sender) {
+		val target = sender.slPlayerId
+		val blueprint = getBlueprint(target, name)
 		val schematic: Clipboard = blueprint.loadClipboard()
 		val pilotLoc = blueprint.pilotLoc
 
@@ -323,12 +391,34 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	@Suppress("Unused")
-	@Subcommand("load other")
+	@Subcommand("load shared")
+	@CommandPermission("starships.blueprint.load")
+	@CommandCompletion("@sharedblueprints")
+	fun onLoadShared(sender: Player, name: String) = asyncCommand(sender) {
+		val target = sender.slPlayerId
+		val blueprints = getSharedBlueprints(target, name)
+
+		handleMultipleFoundBlueprints(sender, blueprints, name) { player, foundBlueprint ->
+			val schematic: Clipboard = foundBlueprint.loadClipboard()
+			val pilotLoc = foundBlueprint.pilotLoc
+
+			Tasks.syncBlocking {
+				checkObstruction(sender.location, schematic, Vec3i(pilotLoc))
+
+				loadSchematic(sender.location, schematic, Vec3i(pilotLoc)) { origin ->
+					tryPilot(sender, origin, foundBlueprint.type.actualType, foundBlueprint.name)
+				}
+			}
+		}
+	}
+
+	@Suppress("Unused")
+	@Subcommand("load personal other")
 	@CommandPermission("starships.blueprint.load.other")
 	@CommandCompletion("@players blueprintName")
-	fun onLoadOther(sender: Player, player: String, blueprint: String) = asyncCommand(sender) {
+	fun onLoadPersonalOther(sender: Player, player: String, blueprintName: String) = asyncCommand(sender) {
 		val target = SLPlayer[player]?._id ?: fail { "Player $player not found" }
-		val blueprint = getSharedBlueprint(target, blueprint)
+		val blueprint = getBlueprint(target, blueprintName)
 		val schematic: Clipboard = blueprint.loadClipboard()
 		val pilotLoc = blueprint.pilotLoc
 
@@ -337,6 +427,28 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 
 			loadSchematic(sender.location, schematic, Vec3i(pilotLoc)) { origin ->
 				tryPilot(sender, origin, blueprint.type.actualType, blueprint.name)
+			}
+		}
+	}
+
+	@Suppress("Unused")
+	@Subcommand("load shared other")
+	@CommandPermission("starships.blueprint.load.other")
+	@CommandCompletion("@players blueprintName")
+	fun onLoadSharedOther(sender: Player, player: String, blueprintName: String) = asyncCommand(sender) {
+		val target = SLPlayer[player]?._id ?: fail { "Player $player not found" }
+		val blueprints = getSharedBlueprints(target, blueprintName)
+
+		handleMultipleFoundBlueprints(sender, blueprints, blueprintName) { player, foundBlueprint ->
+			val schematic: Clipboard = foundBlueprint.loadClipboard()
+			val pilotLoc = foundBlueprint.pilotLoc
+
+			Tasks.syncBlocking {
+				checkObstruction(sender.location, schematic, Vec3i(pilotLoc))
+
+				loadSchematic(sender.location, schematic, Vec3i(pilotLoc)) { origin ->
+					tryPilot(sender, origin, foundBlueprint.type.actualType, foundBlueprint.name)
+				}
 			}
 		}
 	}
@@ -394,7 +506,8 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	}
 
 	fun getPasteVector(origin: Location, pilotLoc: Vec3i): BlockVector3 {
-		return BukkitAdapter.asVector(origin).toBlockPoint().subtract(BlockVector3.at(pilotLoc.x, pilotLoc.y, pilotLoc.z))
+		return BukkitAdapter.asVector(origin).toBlockPoint()
+			.subtract(BlockVector3.at(pilotLoc.x, pilotLoc.y, pilotLoc.z))
 	}
 
 	fun tryPilot(
@@ -411,7 +524,14 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 			return
 		}
 
-		DeactivatedPlayerStarships.createPlayerShipAsync(block.world, block.x, block.y, block.z, sender.uniqueId, name) { data ->
+		DeactivatedPlayerStarships.createPlayerShipAsync(
+			block.world,
+			block.x,
+			block.y,
+			block.z,
+			sender.uniqueId,
+			name
+		) { data ->
 			Tasks.async {
 				try {
 					DeactivatedPlayerStarships.updateType(data, type)
@@ -453,11 +573,37 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 		sender.sendMessage(StarshipFactories.getPrintItemCountString(map))
 	}
 
+	fun showMaterialCost(sender: Player, blueprint: Blueprint) {
+		val clipboard = blueprint.loadClipboard()
+
+		val map = mutableMapOf<PrintItem, Int>()
+
+		for (vec in clipboard.region) {
+			val state = clipboard.getBlock(vec) ?: continue
+			val blockData = state.toBukkitBlockData()
+
+			if (blockData.material.isAir) {
+				continue
+			}
+
+			val printItem = PrintItem[blockData] ?: continue
+			val amount = StarshipFactories.getRequiredAmount(blockData)
+			val price = ShipFactoryMaterialCosts.getPrice(blockData)
+
+			val totalprice = (price * amount).toInt()
+
+			map[printItem] = map.getOrDefault(printItem, 0) + totalprice
+		}
+
+		sender.sendMessage(StarshipFactories.getPrintItemCostString(map))
+	}
+
+
 	@Suppress("Unused")
 	@Subcommand("trust player")
 	@CommandCompletion("@blueprints @players")
-	fun onTrustPlayer(sender: Player, name: String, player: String) {
-		val target = SLPlayer[sender.uniqueId]?._id ?: return // Silently fail if SLPlayer is somehow null
+	fun onTrustPlayer(sender: Player, name: String, player: String) = asyncCommand(sender) {
+		val target = SLPlayer[sender.uniqueId]?._id ?: return@asyncCommand // Silently fail if SLPlayer is somehow null
 		val blueprint = getBlueprint(target, name)
 		val playerId: UUID = resolveOfflinePlayer(player)
 		val slPlayerId = playerId.slPlayerId
@@ -466,15 +612,19 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 		}
 		blueprint.trustedPlayers.add(slPlayerId)
 		saveBlueprint(blueprint)
-		Notify.playerCrossServer(playerId, MiniMessage.miniMessage().deserialize("<aqua>${sender.name} <gray>trusted you to their blueprint <aqua>$name"))
+		Notify.playerCrossServer(
+			playerId,
+			MiniMessage.miniMessage()
+				.deserialize("<aqua>${sender.name} <gray>trusted you to their blueprint <aqua>$name")
+		)
 		sender.success("Trusted $player to blueprint $name")
 	}
 
 	@Suppress("Unused")
 	@Subcommand("untrust player")
 	@CommandCompletion("@blueprints @players")
-	fun onUntrustPlayer(sender: Player, name: String, player: String) {
-		val target = SLPlayer[sender.uniqueId]?._id ?: return // Silently fail if SLPlayer is somehow null
+	fun onUntrustPlayer(sender: Player, name: String, player: String) = asyncCommand(sender) {
+		val target = SLPlayer[sender.uniqueId]?._id ?: return@asyncCommand // Silently fail if SLPlayer is somehow null
 		val blueprint = getBlueprint(target, name)
 		val playerId: UUID = resolveOfflinePlayer(player)
 		val slPlayerId = playerId.slPlayerId
@@ -490,8 +640,8 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	@Suppress("Unused")
 	@Subcommand("trust nation")
 	@CommandCompletion("@blueprints @nations")
-	fun onTrustNation(sender: Player, name: String, nation: String) {
-		val target = SLPlayer[sender.uniqueId]?._id ?: return // Silently fail if SLPlayer is somehow null
+	fun onTrustNation(sender: Player, name: String, nation: String) = asyncCommand(sender) {
+		val target = SLPlayer[sender.uniqueId]?._id ?: return@asyncCommand // Silently fail if SLPlayer is somehow null
 		val blueprint = getBlueprint(target, name)
 		val nationId = resolveNation(nation)
 		failIf(blueprint.trustedNations.contains(nationId)) {
@@ -505,8 +655,8 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 	@Suppress("Unused")
 	@Subcommand("untrust nation")
 	@CommandCompletion("@blueprints @nations")
-	fun onUntrustNation(sender: Player, name: String, nation: String) {
-		val target = SLPlayer[sender.uniqueId]?._id ?: return // Silently fail if SLPlayer is somehow null
+	fun onUntrustNation(sender: Player, name: String, nation: String) = asyncCommand(sender) {
+		val target = SLPlayer[sender.uniqueId]?._id ?: return@asyncCommand // Silently fail if SLPlayer is somehow null
 		val blueprint = getBlueprint(target, name)
 		val nationId = resolveNation(nation)
 		failIf(!blueprint.trustedNations.contains(nationId)) {
@@ -515,6 +665,36 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 		blueprint.trustedNations.remove(nationId)
 		saveBlueprint(blueprint)
 		sender.success("Un-trusted nation $nation from blueprint $name")
+	}
+
+	@Suppress("Unused")
+	@Subcommand("trust settlement")
+	@CommandCompletion("@blueprints @settlements")
+	fun onTrustSettlement(sender: Player, name: String, settlement: String) = asyncCommand(sender) {
+		val target = SLPlayer[sender.uniqueId]?._id ?: return@asyncCommand // Silently fail if SLPlayer is somehow null
+		val blueprint = getBlueprint(target, name)
+		val settlementId = resolveSettlement(settlement)
+		failIf(blueprint.trustedSettlements.contains(settlementId)) {
+			"$settlement is already trusted, you might be looking for /blueprint untrust settlement $name $settlement"
+		}
+		blueprint.trustedSettlements.add(settlementId)
+		saveBlueprint(blueprint)
+		sender.success("Trusted settlement $settlement to blueprint $name")
+	}
+
+	@Suppress("Unused")
+	@Subcommand("untrust settlement")
+	@CommandCompletion("@blueprints @settlements")
+	fun onUntrustSettlement(sender: Player, name: String, settlement: String) = asyncCommand(sender) {
+		val target = SLPlayer[sender.uniqueId]?._id ?: return@asyncCommand // Silently fail if SLPlayer is somehow null
+		val blueprint = getBlueprint(target, name)
+		val settlementId = resolveSettlement(settlement)
+		failIf(!blueprint.trustedSettlements.contains(settlementId)) {
+			"$settlement is not trusted, you might be looking for /blueprint trust settlement $name $settlement"
+		}
+		blueprint.trustedSettlements.remove(settlementId)
+		saveBlueprint(blueprint)
+		sender.success("Un-trusted settlement $settlement from blueprint $name")
 	}
 
 	@Subcommand("rename")
@@ -534,5 +714,38 @@ object BlueprintCommand : net.horizonsend.ion.server.command.SLCommand() {
 		blueprint.name = newName
 		saveBlueprint(blueprint)
 		sender.success("Renamed '$oldName' to '$newName'")
+	}
+
+	private fun handleMultipleFoundBlueprints(sender: Player, blueprints: Set<Blueprint>, searchedName: String, resultConsumer: (Player, Blueprint) -> Unit) {
+		failIf(blueprints.isEmpty()) {
+			sender.userError("You have no shared blueprints with the name $searchedName!").toString()
+		}
+
+		if (blueprints.size == 1) {
+			resultConsumer.invoke(sender, blueprints.first())
+			return
+		}
+
+		ItemMenu.selector(
+			title = GuiText("")
+				.addBackground()
+				.addBackground(
+					GuiText.GuiBackground(
+						backgroundChar = BACKGROUND_EXTENDER,
+						verticalShift = -11
+					)
+				)
+				.add(text("Multiple shared blueprints found: "), line = -2, verticalShift = -4)
+				.build(),
+			player = sender,
+			entries = blueprints,
+			resultConsumer = { _, blueprint -> resultConsumer.invoke(sender, blueprint) },
+			itemTransformer = { blueprint ->
+				blueprint.type.actualType.menuItem.clone()
+					.updateDisplayName(text(blueprint.name))
+					.updateLore(blueprintInfo(blueprint).map(String::miniMessage))
+			},
+			backButtonHandler = { sender.closeInventory() }
+		)
 	}
 }

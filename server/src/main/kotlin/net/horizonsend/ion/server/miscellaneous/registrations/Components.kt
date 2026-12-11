@@ -39,8 +39,10 @@ import net.horizonsend.ion.server.features.misc.ServerInboxes
 import net.horizonsend.ion.server.features.misc.Shuttles
 import net.horizonsend.ion.server.features.misc.UnusedSoldShipPurge
 import net.horizonsend.ion.server.features.multiblock.MultiblockAccess
+import net.horizonsend.ion.server.features.multiblock.type.misc.AdvancedHoppers
 import net.horizonsend.ion.server.features.multiblock.MultiblockRegistration
 import net.horizonsend.ion.server.features.multiblock.MultiblockTicking
+import net.horizonsend.ion.server.features.multiblock.type.misc.SignlessMultiblockScanner
 import net.horizonsend.ion.server.features.nations.NationsBalancing
 import net.horizonsend.ion.server.features.nations.NationsMap
 import net.horizonsend.ion.server.features.nations.NationsMasterTasks
@@ -68,6 +70,7 @@ import net.horizonsend.ion.server.features.progression.SLXP
 import net.horizonsend.ion.server.features.progression.ShipKillXP
 import net.horizonsend.ion.server.features.sequences.SequenceManager
 import net.horizonsend.ion.server.features.sidebar.Sidebar
+import net.horizonsend.ion.server.features.space.GalacticMap
 import net.horizonsend.ion.server.features.space.Orbits
 import net.horizonsend.ion.server.features.space.Space
 import net.horizonsend.ion.server.features.space.SpaceMap
@@ -93,6 +96,7 @@ import net.horizonsend.ion.server.features.starship.factory.StarshipFactories
 import net.horizonsend.ion.server.features.starship.fleet.Fleets
 import net.horizonsend.ion.server.features.starship.hyperspace.Hyperspace
 import net.horizonsend.ion.server.features.starship.hyperspace.HyperspaceBeacons
+import net.horizonsend.ion.server.features.starship.movement.LightManager
 import net.horizonsend.ion.server.features.starship.movement.PlanetTeleportCooldown
 import net.horizonsend.ion.server.features.starship.subsystem.shield.StarshipShields
 import net.horizonsend.ion.server.features.transport.NewTransport
@@ -155,6 +159,8 @@ val components: List<IonComponent> = listOf(
 	MultiblockRegistration,
 	MultiblockAccess,
 	MultiblockTicking,
+	SignlessMultiblockScanner,
+	AdvancedHoppers,
 	AreaShields,
 
 	FilterType,
@@ -214,6 +220,7 @@ val components: List<IonComponent> = listOf(
 	SpaceMap,
 	NationsMap,
 	HyperspaceBeacons,
+	GalacticMap,
 	Collectors,
 	CityNPCs,
 	AreaShields,
@@ -247,4 +254,6 @@ val components: List<IonComponent> = listOf(
 	Environments,
 	Power,
 	SignatureManager,
+
+	LightManager
 )

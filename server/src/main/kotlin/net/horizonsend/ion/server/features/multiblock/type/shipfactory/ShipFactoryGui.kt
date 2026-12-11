@@ -1,6 +1,7 @@
 package net.horizonsend.ion.server.features.multiblock.type.shipfactory
 
 import com.google.common.collect.Maps
+import net.horizonsend.ion.common.database.schema.misc.SLPlayer
 import net.horizonsend.ion.common.database.schema.starships.Blueprint
 import net.horizonsend.ion.common.utils.input.FutureInputResult
 import net.horizonsend.ion.common.utils.input.InputResult
@@ -11,6 +12,7 @@ import net.horizonsend.ion.common.utils.text.template
 import net.horizonsend.ion.common.utils.text.toCreditComponent
 import net.horizonsend.ion.server.command.GlobalCompletions.fromItemString
 import net.horizonsend.ion.server.command.starship.BlueprintCommand.blueprintInfo
+import net.horizonsend.ion.server.command.starship.BlueprintCommand.showMaterialCost
 import net.horizonsend.ion.server.command.starship.BlueprintCommand.showMaterials
 import net.horizonsend.ion.server.features.economy.bazaar.Bazaars
 import net.horizonsend.ion.server.features.gui.GuiItem
@@ -52,7 +54,9 @@ import net.kyori.adventure.text.format.NamedTextColor.RED
 import net.kyori.adventure.text.format.NamedTextColor.WHITE
 import net.kyori.adventure.text.format.ShadowColor
 import org.bukkit.entity.Player
+import org.litote.kmongo.contains
 import org.litote.kmongo.eq
+import org.litote.kmongo.or
 import xyz.xenondevs.invui.gui.Gui
 import xyz.xenondevs.invui.item.Item
 import xyz.xenondevs.invui.window.Window
@@ -68,10 +72,11 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 				"x y z . . . . d .",
 				". . . . C c . . .",
 				"X Y Z . . . . . .",
-				"B A M R . P . e .",
-				"m 1 3 6 . I . . ."
+				"B A M R G P . e .",
+				"m 1 3 6 b I . . ."
 			)
 			.addIngredient('s', searchMenuBotton)
+			.addIngredient('r', showMaterialCost)
 			.addIngredient('i', blueprintMenuBotton)
 			.addIngredient('x', tracked { id ->
 				ValueScrollButton({ GuiItem.UP.makeItem(text("Increase X offset")) }, false, { entity.settings.offsetX },+1, -100..100) {
@@ -132,6 +137,7 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 			.addIngredient('B', boundingBoxPreview)
 			.addIngredient('A', GuiItems.CustomControlItem(text("Align [Coming Soon]"), GuiItem.ALIGN))
 			.addIngredient('M', materialsButton)
+			.addIngredient('G', showMaterialCost)
 			.addIngredient('R', resetButton)
 			.addIngredient('1', getPreviewButton(GuiItem.ONE_QUARTER, 10))
 			.addIngredient('3', getPreviewButton(GuiItem.TWO_QUARTER, 30))
@@ -141,6 +147,7 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 			.addIngredient('d', disableButton)
 			.addIngredient('e', enableButton)
 			.addIngredient('m', getMergeIndicator())
+			.addIngredient('b', blueprintMenu)
 			.build()
 
 		if (!isValid()) return null
@@ -241,7 +248,7 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 		.build()
 
 	private val blueprintMenuBotton = GuiItems.createButton(GuiItem.MAGNIFYING_GLASS.makeItem(text("Open Blueprint Menu"))) { _, player, _ ->
-		BlueprintMenu(player) { blueprint, _ ->
+		BlueprintMenu(player, shared = entity.settings.useSharedBlueprints) { blueprint, _ ->
 			entity.setBlueprint(blueprint)
 			entity.ensureBlueprintLoaded(player)
 			entity.openMenu(player)
@@ -249,7 +256,15 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 	}
 
 	private val searchMenuBotton = GuiItems.createButton(GuiItem.EMPTY.makeItem(text("Search for Blueprint"))) { _, player, _ ->
-		val playerBlueprints = Blueprint.find(Blueprint::owner eq player.slPlayerId).toList()
+		val playerBlueprints = if (entity.settings.useSharedBlueprints) {
+			Blueprint.find(or(
+				Blueprint::trustedPlayers contains player.slPlayerId,
+				Blueprint::trustedNations contains SLPlayer[player.slPlayerId]?.nation,
+				Blueprint::trustedSettlements contains SLPlayer[player.slPlayerId]?.settlement
+			)).toList()
+		} else {
+			Blueprint.find(Blueprint::owner eq player.slPlayerId).toList()
+		}
 
 		player.openSearchMenu(
 			entries = playerBlueprints,
@@ -362,6 +377,19 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 		placementSettings.openGui()
 	}
 
+	private val showMaterialCost = FeedbackItem.builder(GuiItem.MATERIALS.makeItem(text("Get Cost of each Material"))) { _, player ->
+		if (!entity.ensureBlueprintLoaded(player)) {
+			return@builder InputResult.FailureReason(listOf(text("You must load a blueprint first!", RED)))
+		}
+		InputResult.InputSuccess
+	}
+		.withSuccessHandler { _, _ ->
+			Tasks.async {
+				showMaterialCost(viewer, entity.cachedBlueprintData ?: return@async)
+			}
+		}
+		.build()
+
 	private val placementSettings = createSettingsPage(
 		viewer,
 		"Placement Settings",
@@ -421,6 +449,23 @@ class ShipFactoryGui(viewer: Player, val entity: ShipFactoryEntity) : InvUIWindo
 			GuiItem.COLLECT_CREDITS,
 			false
 		),
+	).apply { setParent(this@ShipFactoryGui) }
+
+	private val blueprintMenu = GuiItems.createButton(GuiItem.GEAR.makeItem(text("Blueprint Settings"))) { _, _, _ ->
+		blueprintSettings.openGui()
+	}
+
+	private val blueprintSettings = createSettingsPage(
+		viewer,
+		"Blueprint Settings",
+		BooleanSupplierConsumerButton(
+			entity.settings::useSharedBlueprints,
+			{ entity.settings.useSharedBlueprints = it },
+			text("Shared Blueprints"),
+			"Toggle between checking for personal or shared blueprints when searching for blueprints.",
+			GuiItem.GEAR,
+			false
+		)
 	).apply { setParent(this@ShipFactoryGui) }
 
 	private fun getMergeIndicator(): Item {

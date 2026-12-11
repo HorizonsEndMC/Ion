@@ -8,9 +8,14 @@ import net.horizonsend.ion.common.extensions.userError
 import net.horizonsend.ion.server.features.starship.Interdiction
 import net.horizonsend.ion.server.features.starship.StarshipDetection
 import net.horizonsend.ion.server.features.starship.hyperspace.Hyperspace
+import net.horizonsend.ion.server.features.starship.subsystem.shield.ShieldSubsystem
 import net.horizonsend.ion.server.miscellaneous.utils.AbstractCooldown
 import net.horizonsend.ion.server.miscellaneous.utils.actualType
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.Vec3i
+import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKeyX
+import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKeyY
+import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKeyZ
+import net.horizonsend.ion.server.miscellaneous.utils.coordinates.toVec3i
 import net.horizonsend.ion.server.miscellaneous.utils.getBlockIfLoaded
 import net.horizonsend.ion.server.miscellaneous.utils.isConcrete
 import net.kyori.adventure.text.Component
@@ -18,6 +23,7 @@ import net.kyori.adventure.text.Component.text
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.minimessage.MiniMessage.miniMessage
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand
+import net.minecraft.core.BlockPos
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.block.Sign
@@ -26,6 +32,10 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.math.round
 import kotlin.math.roundToInt
+import net.horizonsend.ion.common.utils.text.plainText
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CHETHERITE
+import net.horizonsend.ion.server.core.registration.registries.CustomItemRegistry.Companion.customItem
+import kotlin.collections.set
 
 @CommandAlias("starship|starshipinfo")
 object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
@@ -40,7 +50,8 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 
 		sender.sendRichMessage(
 			"<aqua>${ship.getDisplayNameMiniMessage()} <white>(${
-				ship.data.starshipType.actualType.displayName}) ($size blocks)\n" +
+				ship.data.starshipType.actualType.displayName
+			}) ($size blocks)\n" +
 				"   <gray>Mass:<white> ${"%.2f".format(ship.mass)}\n" +
 				"   <gray>World:<white> ${ship.world.name}\n" +
 				"   <gray>Pilot:<white> ${ship.controller.name}"
@@ -51,11 +62,18 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 			sender.sendRichMessage("   <gray>Passengers: <white>$passengers")
 		}
 
-		sender.sendRichMessage("   <gray>Concrete Percent: <white>${createPercent(blocks.values.count { it.type.isConcrete }, size)}")
+		sender.sendRichMessage(
+			"   <gray>Concrete Percent: <white>${
+				createPercent(
+					blocks.values.count { it.type.isConcrete },
+					size
+				)
+			}"
+		)
 
 		val inventoryCount =
 			blocks.values.count { StarshipDetection.isInventory(it.type) } +
-			blocks.values.count { it.type == Material.CHEST || it.type == Material.TRAPPED_CHEST } * 2
+				blocks.values.count { it.type == Material.CHEST || it.type == Material.TRAPPED_CHEST } * 2
 
 		sender.sendRichMessage("   <gray>Inventory Percent: <white>${createPercent(inventoryCount, size)}")
 
@@ -79,8 +97,8 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 		val powerOutput = ship.reactor.output
 		sender.sendRichMessage(
 			"   <gray>Power Output: <white>${"%.2f".format(powerOutput)}\n" +
-			"   <gray>Weapon Capacitor Capacity: <white>${"%.2f".format(ship.reactor.weaponCapacitor.capacity)}\n" +
-			"   <gray>Heavy Weapon Booster Output: <white>${"%.2f".format(ship.reactor.heavyWeaponBooster.output)}"
+				"   <gray>Weapon Capacitor Capacity: <white>${"%.2f".format(ship.reactor.weaponCapacitor.capacity)}\n" +
+				"   <gray>Heavy Weapon Booster Output: <white>${"%.2f".format(ship.reactor.heavyWeaponBooster.output)}"
 		)
 
 		sender.sendRichMessage("   <gray>Power Division:")
@@ -116,11 +134,13 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 
 				val shieldName = miniMessage().serialize(legacyAmpersand().deserialize(shield.name))
 
-				sender.sendMessage(Component.textOfChildren(
-					text("$shieldName: ", NamedTextColor.GRAY),
-					text("$percent (", NamedTextColor.AQUA),
-					shieldClass ?: text(""),
-					text(")", NamedTextColor.AQUA))
+				sender.sendMessage(
+					Component.textOfChildren(
+						text("$shieldName: ", NamedTextColor.GRAY),
+						text("$percent (", NamedTextColor.AQUA),
+						shieldClass ?: text(""),
+						text(")", NamedTextColor.AQUA)
+					)
 				)
 			}
 
@@ -130,7 +150,13 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 
 		sender.sendRichMessage("   <gray>Hull Integrity: <white>${ship.hullIntegrity.times(100).roundToInt()}%")
 		sender.sendRichMessage("   <gray>Center of Mass: <white>${ship.centerOfMass}")
-		sender.sendRichMessage("   <gray>Interdiction Range: <white>${Interdiction.starshipInterdictionRangeEquation(ship).toInt()}")
+		sender.sendRichMessage(
+			"   <gray>Interdiction Range: <white>${
+				Interdiction.starshipInterdictionRangeEquation(
+					ship
+				).toInt()
+			}"
+		)
 
 //		val worth = blocks.values
 //			.sumOf { StarshipFactories.getPrice(it.blockData) ?: 0.0 }
@@ -171,5 +197,168 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 	fun onDownload(sender: Player) = MiscStarshipCommands.onDownload(sender)
 
 	@Subcommand("sell")
-	fun onSell(sender: Player, className: String, shipName: String, price: Double, @Optional priceConfirm: Double?, @Optional description: String?) = SellStarshipCommand.onSellStarship(sender, className, shipName, price, priceConfirm, description)
+	fun onSell(
+		sender: Player,
+		className: String,
+		shipName: String,
+		price: Double,
+		@Optional priceConfirm: Double?,
+		@Optional description: String?
+	) = SellStarshipCommand.onSellStarship(sender, className, shipName, price, priceConfirm, description)
+
+	@Subcommand("ammo")
+	fun getAmmo(sender: Player) {
+		val starship = getStarshipPiloting(sender)
+		val counts = mutableMapOf<Component, Int>()
+
+		starship.magazines.forEach { magazine ->
+			val inventory = magazine.getInventoryPublic()
+			if (inventory != null) {
+				for (item in inventory.filterNotNull()) {
+					val name = item.customItem?.displayName ?: item.displayName()
+					counts[name] = counts.getOrDefault(name, 0) + item.amount
+				}
+			}
+		}
+
+		sender.sendRichMessage("<dark_gray><bold>=====================================")
+
+		val message = counts.entries.joinToString("\n") { (name, amount) ->
+			val plainName = name.plainText()
+			val hexColor = String.format("%06X", plainName.lowercase().hashCode() and 0xFFFFFF)
+			"<#$hexColor>$plainName: <white>$amount</white>"
+
+		}
+		sender.sendRichMessage(message)
+		sender.sendRichMessage("<dark_gray><bold>=====================================")
+	}
+
+	@Subcommand("jumps")
+	fun getRemainingJumps(sender: Player) {
+		val starship = getStarshipPiloting(sender)
+		val amounts = mutableListOf<Int>()
+
+		starship.hyperdrives.forEach { hyperdrive ->
+			val inventory = hyperdrive.getFuelInventories().forEach { inventory ->
+				val total = inventory.inventory.asSequence()
+					.filterNotNull()
+					.filter { it.customItem?.key == CHETHERITE }
+					.sumOf { it.amount }
+				amounts.add(total)
+			}
+			val minAmmount = amounts.minOrNull() ?: 0
+			val maxjumps = minAmmount.div(Hyperspace.getHyperMatterAmount(starship))
+			sender.sendRichMessage("<gray>You have enough <light_purple><b>Chetherite</b></light_purple> <reset> <gray>for (<white>$maxjumps<gray>) jumps")
+		}
+	}
+
+	@Subcommand("Diagnostics")
+	fun shipDiagnostics(sender: Player) {
+		val starship = getStarshipPiloting(sender)
+		val brokenCounts = mutableMapOf<String, Int>()
+		val intactCounts = mutableMapOf<String, Int>()
+
+		starship.subsystems.forEach { subsystem ->
+			val inTact = subsystem.isIntact()
+			val message = subsystem.toString()
+			val simplerName = message.substringAfterLast('.').substringBefore('@')
+			if (!inTact) {
+				brokenCounts[simplerName] = brokenCounts.getOrDefault(simplerName, 0) + 1
+			} else {
+				intactCounts[simplerName] = intactCounts.getOrDefault(simplerName, 0) + 1
+			}
+		}
+
+		sender.sendRichMessage("<dark_gray><bold>=====================================")
+
+			val allCounts = brokenCounts.keys + intactCounts.keys
+
+			allCounts.forEach { name ->
+				val broken = brokenCounts.getOrDefault(name, 0)
+				val intact = intactCounts.getOrDefault(name, 0)
+				val total = broken + intact
+
+				val percent = intact.toFloat() / total.toFloat()
+
+				val color = when {
+					percent >= 1.0 -> "<green>"
+					percent >= 0.75 -> "<yellow>"
+					percent >= 0.5 -> "<gold>"
+					percent >= 0.05 -> "<red>"
+					percent < 0.05 -> "<gray>"
+					else -> "<I have no idea how u achieved this but props man>"
+				}
+				sender.sendRichMessage("$color$name</${color.removePrefix("<")}: <white>$intact/$total")
+			}
+
+			sender.sendRichMessage("<dark_gray><bold>=====================================")
+		}
+
+
+	@Subcommand("coverage")
+	fun onHullInfo(sender: Player) {
+		val ship = getStarshipPiloting(sender)
+		val mapOfBlockPosToShields = mutableMapOf<BlockPos, MutableList<ShieldSubsystem>>()
+		ship.blocks.forEach {
+			val pos = BlockPos(blockKeyX(it), blockKeyY(it), blockKeyZ(it))
+			val vec3iPos = pos.toVec3i()
+			mapOfBlockPosToShields[pos] = mutableListOf()
+			for (shield in ship.shields) {
+				if (shield.isIntact() && shield.containsPosition(ship.world, vec3iPos)) {
+					val newList =
+						mapOfBlockPosToShields[pos]
+					newList?.add(shield)
+					mapOfBlockPosToShields[pos] = newList ?: mutableListOf(shield)
+				}
+			}
+		}
+
+		/*
+		tally of shield to number of blocks that are
+		A. Without shield
+		B. Overlapping
+		C. Total Block count singular.
+		 */
+
+		val mapOfShieldToBlocksItOnlyContains = mutableMapOf<ShieldSubsystem, Int>()
+		val mapOfShieldToBlocksItOverlapsWith = mutableMapOf<ShieldSubsystem, Int>()
+		val totalBlocksNotShielded = mapOfBlockPosToShields.count { it.value.isEmpty() }
+
+		for ((block, shields) in mapOfBlockPosToShields) {
+			if (shields.count() == 1) {
+				mapOfShieldToBlocksItOnlyContains[shields.first()] =
+					(mapOfShieldToBlocksItOnlyContains[shields.first()] ?: 0) + 1
+			} else {
+				for (shield in shields) {
+					mapOfShieldToBlocksItOverlapsWith[shield] = (mapOfShieldToBlocksItOverlapsWith[shield] ?: 0) + 1
+				}
+			}
+		}
+
+		sender.sendRichMessage("<dark_gray><bold>=====================================")
+		sender.sendRichMessage("<gray><bold>Shield Coverage:")
+		if (totalBlocksNotShielded != 0) {
+			sender.sendRichMessage("<red><bold>Total Blocks not shielded: $totalBlocksNotShielded</red>")
+		} else {
+			sender.sendRichMessage("<green><bold>All Blocks Shielded!")
+		}
+		for (shield in ship.shields) {
+			if (!shield.isIntact()) {
+				sender.sendRichMessage("<red><bold>Shield: ${shield.name},Not Intact!</bold><dark_gray>[${shield.pos.x}, ${shield.pos.y}, ${shield.pos.z}]")
+				continue
+			}
+			val totalBlocksCovered =
+				(mapOfShieldToBlocksItOverlapsWith[shield] ?: 0).plus(mapOfShieldToBlocksItOnlyContains[shield] ?: 0)
+			sender.sendRichMessage("<gray>Shield: <aqua>${shield.name} <dark_gray>[${shield.pos.x}, ${shield.pos.y}, ${shield.pos.z}]")
+			sender.sendRichMessage("<gray>   Total Blocks Covered: <white>$totalBlocksCovered")
+			sender.sendRichMessage("<gray>   Total Overlapped Blocks: <white>${mapOfShieldToBlocksItOverlapsWith[shield] ?: 0}")
+			sender.sendRichMessage("<gray>   Total Blocks covered only by this shield: <white>${mapOfShieldToBlocksItOnlyContains[shield] ?: 0}")
+			sender.sendRichMessage("<gray>   Total Hull Percentage Covered: <white>${(totalBlocksCovered.toFloat() / ship.initialBlockCount.toFloat())}")
+
+		}
+		sender.sendRichMessage("<dark_gray><bold>=====================================")
+	}
 }
+
+
+
