@@ -894,7 +894,7 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				TriTurretBalancing(
 					fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 3400),
-					boostChargeNanos = TimeUnit.SECONDS.toNanos(7)
+					boostChargeNanos = TimeUnit.MILLISECONDS.toNanos(4500)
 				),
 				PulseCannonBalancing(fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 1000, maxBlockCount = 4500), maxPerShot = 3)
 			),
@@ -913,7 +913,7 @@ data class NewStarshipBalancing(
 			wellStrength = 1.0,
 			cruiseSpeedMultiplier = 0.75,
 			hyperspaceRangeMultiplier = 1.7,
-			shieldPowerMultiplier = 0.65,
+			shieldPowerMultiplier = 0.70,
 			shieldRegenMultiplier = 0.7,
 			requiredMultiblocks = listOf(
 				RequiredSubsystemInfo(
@@ -929,7 +929,7 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				TriTurretBalancing(
 					fireRestrictions = FireRestrictions(canFire = false, minBlockCount = 3400),
-					boostChargeNanos = TimeUnit.SECONDS.toNanos(7)
+					boostChargeNanos = TimeUnit.MILLISECONDS.toNanos(4500)
 				),
 				PulseCannonBalancing(fireRestrictions = FireRestrictions(canFire = false, minBlockCount = 1000, maxBlockCount = 4000)),
 				TorpedoBalancing(fireRestrictions = FireRestrictions(canFire = false)),
@@ -958,7 +958,7 @@ data class NewStarshipBalancing(
 			)
 		),
 		val assaultCorvette: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
-			directControlSpeedMultiplier = 1.15,
+			directControlSpeedMultiplier = 1.10,
 			sneakFlyAccelDistance = 6,
 			maxSneakFlyAccel = 2,
 			interdictionRange = 650,
@@ -983,7 +983,7 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				TriTurretBalancing(
 					fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 3400),
-					boostChargeNanos = TimeUnit.SECONDS.toNanos(7)
+					boostChargeNanos = TimeUnit.MILLISECONDS.toNanos(4500)
 				),
 				PulseCannonBalancing(fireRestrictions = FireRestrictions(canFire = false, minBlockCount = 1000, maxBlockCount = 4000)),
 				TorpedoBalancing(fireRestrictions = FireRestrictions(canFire = false)),
@@ -1170,19 +1170,19 @@ data class NewStarshipBalancing(
 			)
 		),
 		val blackOpsFrigate: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
-			directControlSpeedMultiplier = 1.225,
+			directControlSpeedMultiplier = 1.20,
 			sneakFlyAccelDistance = 6,
 			maxSneakFlyAccel = 2,
-			interdictionRange = 700,
+			interdictionRange = 750,
 			contactsRange = 1250,
 			dynmapVisibility = false,
-			warmupTime = 12,
-			jumpStrength = 2.0,
+			warmupTime = 10,
+			jumpStrength = 1.0,
 			wellStrength = 1.0,
 			hyperspaceRangeMultiplier = 1.8,
-			shieldPowerMultiplier = 0.6,
-			shieldRegenMultiplier = 0.8,
-			cruiseSpeedMultiplier = 1.32,
+			shieldPowerMultiplier = 0.65,
+			shieldRegenMultiplier = 0.85,
+			cruiseSpeedMultiplier = 1.35,
 			requiredMultiblocks = listOf(
 				RequiredSubsystemInfo(
 					MediumReactorSubsystem::class.java,
@@ -1347,9 +1347,9 @@ data class NewStarshipBalancing(
 			warmupTime = 15,
 			jumpStrength = 2.0,
 			wellStrength = 1.0,
-			cruiseSpeedMultiplier = 0.925,
+			cruiseSpeedMultiplier = 0.8,
 			hyperspaceRangeMultiplier = 1.9,
-			shieldPowerMultiplier = 1.325,
+			shieldPowerMultiplier = 1.25,
 			requiredMultiblocks = listOf(
 				RequiredSubsystemInfo(
 					MediumReactorSubsystem::class.java,
@@ -1384,7 +1384,7 @@ data class NewStarshipBalancing(
 				SwarmMissileBalancing(fireRestrictions = FireRestrictions(canFire = false, minBlockCount = 8000, maxBlockCount = 12000), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(8))
 			),
 			shipSounds = StarshipSounds(
-				explodeNear = SoundInfo("horizonsend:starship.explosion.large.near"),
+				explodeNear = SoundInfo("horizonsend:tarship.explosion.large.near"),
 				explodeFar = SoundInfo("horizonsend:starship.explosion.large.far")
 			)
 		),
@@ -1421,7 +1421,6 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				PhaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				LaserCannonBalancing(fireRestrictions = FireRestrictions(canFire = true), firePowerConsumption = 360),
-				SwarmMissileBalancing(fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 8000, maxBlockCount = 12000), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(8))
 			),
 			shipSounds = StarshipSounds(
 				explodeNear = SoundInfo("horizonsend:starship.explosion.large.near"),
@@ -1441,7 +1440,6 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				IonTurretBalancing(fireRestrictions = FireRestrictions(canFire = true)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
-				ArsenalRocketBalancing(fireRestrictions = FireRestrictions(canFire = false), firePowerConsumption = 17500),
 				LaserCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				PhaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				ProbeBalancing(fireRestrictions = FireRestrictions(canFire = true))
@@ -1665,7 +1663,7 @@ data class NewStarshipBalancing(
 			sneakFlyAccelDistance = 3,
 			maxSneakFlyAccel = 3,
 			interdictionRange = 1500,
-			warmupTime = 42,
+			warmupTime = 30,
 			jumpStrength = 6.0,
 			wellStrength = 3.0,
 			hyperspaceRangeMultiplier = 2.5,
@@ -1740,18 +1738,36 @@ data class NewStarshipBalancing(
 		val dreadnought: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
 			sneakFlyAccelDistance = 3,
 			maxSneakFlyAccel = 2,
-			interdictionRange = 6000,
-			warmupTime = 30,
-			jumpStrength = 5.0,
-			wellStrength = 5.0,
+			interdictionRange = 7500,
+			warmupTime = 45,
+			jumpStrength = 6.0,
+			wellStrength = 6.0,
 			hyperspaceRangeMultiplier = 3.0,
-			cruiseSpeedMultiplier = 0.70,
+			cruiseSpeedMultiplier = 0.65,
 			shieldPowerMultiplier = 2.0,
 			weaponOverrides = listOf(
 				QuadTurretBalancing(
 					fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 30000),
-					maxPerShot = 5
+					maxPerShot = 6
 				)
+					),
+			requiredMultiblocks = listOf(
+				RequiredSubsystemInfo(
+					LargeReactorSubsystem::class.java,
+					1,
+					"Dreadnoughts require a large reactor to pilot!"
+				),
+				RequiredSubsystemInfo(
+					FuelTankSubsystem::class.java,
+					1,
+					"Dreadnoughts require a fuel tank to pilot!"
+				)
+					),
+			forbiddenMultiblocks = listOf(
+				IncompatibleSubsystemInfo(
+					DisruptorSubsystem::class.java,
+					"Interdiction Ships cannot use Disruptors!"
+				),
 			),
 			shipSounds = StarshipSounds(
 				pilot = SoundInfo("horizonsend:starship.pilot.battlecruiser", volume = 7f),
