@@ -43,7 +43,7 @@ dependencies {
 	compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
 	compileOnly("com.discordsrv:discordsrv:1.30.5")
 	compileOnly("net.luckperms:api:5.5")
-	compileOnly("xyz.xenondevs.invui:invui:1.49") // Downloaded via paper library manager for remapping
+	compileOnly("xyz.xenondevs.invui:invui:2.5.2") // Downloaded via paper library manager for remapping
 	compileOnly("net.dmulloy2:ProtocolLib:5.4.0")
 
 	// Included Dependencies
