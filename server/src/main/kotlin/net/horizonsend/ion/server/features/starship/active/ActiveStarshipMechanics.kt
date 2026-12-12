@@ -64,6 +64,8 @@ import org.bukkit.event.player.PlayerMoveEvent
 import org.dynmap.bukkit.DynmapPlugin
 import java.time.Duration
 import java.util.LinkedList
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -429,9 +431,13 @@ object ActiveStarshipMechanics : IonServerComponent() {
 		}
 	}
 
+	private val playersHiddenOnlyByStealthShip: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
+
 	fun refreshDynmapVisibility(player: Player) {
 		updateDynmapVisibility(player, ActiveStarships.findByPilot(player))
 	}
+
+	fun isHiddenOnlyByStealthShip(player: Player): Boolean = playersHiddenOnlyByStealthShip.contains(player.uniqueId)
 
 	private fun updateDynmapVisibility(player: Player, starship: ActiveControlledStarship?) {
 		if (!getPluginManager().isPluginEnabled("dynmap")) return
@@ -442,6 +448,12 @@ object ActiveStarshipMechanics : IonServerComponent() {
 		val transponderEnabled = player.getSettingOrThrow(PlayerSettings::dynmapTransponderEnabled)
 
 		DynmapPlugin.plugin.assertPlayerInvisibility(player, !forcedVisible && !transponderEnabled, IonServer)
+
+		if (starship?.type?.balancing?.dynmapVisibility == false && (isInPOI(player, null) || isInSuperPOI(player, null))) {
+			playersHiddenOnlyByStealthShip.add(player.uniqueId)
+		} else {
+			playersHiddenOnlyByStealthShip.remove(player.uniqueId)
+		}
 	}
 
 	/**
