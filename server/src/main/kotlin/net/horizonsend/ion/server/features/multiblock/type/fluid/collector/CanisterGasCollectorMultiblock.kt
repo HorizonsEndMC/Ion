@@ -2,6 +2,7 @@ package net.horizonsend.ion.server.features.multiblock.type.fluid.collector
 
 import net.horizonsend.ion.common.extensions.information
 import net.horizonsend.ion.server.configuration.ConfigurationFiles.globalGassesConfiguration
+import net.horizonsend.ion.server.configuration.ConfigurationFiles.serverConfiguration
 import net.horizonsend.ion.server.core.registration.IonRegistries
 import net.horizonsend.ion.server.core.registration.keys.AtmosphericGasKeys
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys
@@ -66,6 +67,7 @@ object CanisterGasCollectorMultiblock : Multiblock(), EntityMultiblock<CanisterG
 	override val displayName: Component get() = text("Canister Gas Collector")
 	override val description: Component get() = text("Fills Empty Gas Canisters with the selected gas.")
 	val SELECTED_GAS_KEY = NamespacedKey("ion", "gas_collector_selected_gas")
+	val ignoreRegionLimits: Boolean get() = serverConfiguration().serverName?.lowercase()?.contains("creative") == true
 
 	override fun MultiblockShape.buildStructure() {
 		at(0, 0, 0).machineFurnace()
@@ -133,7 +135,7 @@ object CanisterGasCollectorMultiblock : Multiblock(), EntityMultiblock<CanisterG
 
 			// Check if selected gas is still valid for this region
 			val region = world.ion.getSpaceRegion()
-			val validForRegion = if (world.name == "Ilius_horizonsend_eden" && gas.identifier == "METHANE") true else when (gas.identifier) {
+			val validForRegion = if (ignoreRegionLimits) gas.identifier != "XENON" else if (world.name == "Ilius_horizonsend_eden" && gas.identifier == "METHANE") true else when (gas.identifier) {
 				"HYDROGEN" -> region == SpaceRegion.MONOLITH
 				"METHANE" -> region == SpaceRegion.SPINE
 				"NITROGEN" -> region == SpaceRegion.FRACTURE || region == SpaceRegion.WARD
