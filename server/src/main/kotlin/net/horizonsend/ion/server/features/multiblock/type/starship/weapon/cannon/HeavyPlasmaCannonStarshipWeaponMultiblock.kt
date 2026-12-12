@@ -17,9 +17,9 @@ object HeavyPlasmaCannonStarshipWeaponMultiblock : SignlessStarshipWeaponMultibl
 	}
 
 	override val displayName: Component
-	get() = text("Heavy Plasma Cannon")
+		get() = text("Heavy Plasma Cannon")
 	override val description: Component
-	get() = text("A low-power starship weapon.")
+		get() = text("A high-power hard hitting starship weapon useful on smaller starships.")
 
 	override fun MultiblockShape.buildStructure() {
 		at(+0, +0, +0).ironBlock()

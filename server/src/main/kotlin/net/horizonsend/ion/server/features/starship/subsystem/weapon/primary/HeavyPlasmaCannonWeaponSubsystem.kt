@@ -4,7 +4,7 @@ import net.horizonsend.ion.server.configuration.starship.HeavyPlasmaCannonBalanc
 import net.horizonsend.ion.server.features.starship.active.ActiveStarship
 import net.horizonsend.ion.server.features.starship.damager.Damager
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.CannonWeaponSubsystem
-import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyPlasmaCannonProjectile
+import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.HeavyPlasmaLaserProjectile
 import net.horizonsend.ion.server.features.starship.subsystem.weapon.projectile.source.StarshipProjectileSource
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.Vec3i
 import net.kyori.adventure.text.Component
@@ -34,7 +34,7 @@ class HeavyPlasmaCannonWeaponSubsystem(
 		shooter: Damager,
 		target: Vector
 	) {
-		HeavyPlasmaCannonProjectile(StarshipProjectileSource(starship), getName(), loc, dir, shooter).fire()
+		HeavyPlasmaLaserProjectile(StarshipProjectileSource(starship), getName(), loc, dir, shooter).fire()
 	}
 
 	override fun getName(): Component {

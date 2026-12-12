@@ -60,6 +60,7 @@ data class NewStarshipBalancing(
 	data class WeaponDefaults(
 		val weapons: List<StarshipWeaponBalancing<*>> = listOf(
 			TorpedoBalancing(),
+			HeavyTorpedoBalancing(),
 			EMPMissileBalancing(),
 			HeavyLaserBalancing(),
 			PhaserBalancing(),
@@ -85,6 +86,7 @@ data class NewStarshipBalancing(
 			PointDefenseBalancing(),
 			PulseCannonBalancing(),
 			PlasmaCannonBalancing(),
+			HeavyPlasmaCannonBalancing(),
 			LaserCannonBalancing(),
 			InterceptorCannonBalancing(),
 			AdvancedProbeBalancing(),
