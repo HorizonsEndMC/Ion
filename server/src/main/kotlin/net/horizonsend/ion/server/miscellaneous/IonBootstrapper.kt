@@ -86,7 +86,8 @@ class IonBootstrapper : PluginBootstrap {
 			WebifierStarshipWeaponMultiblock,
 			ScramblerStarshipWeaponMultiblock,
 			HeavyNeutralizerStarshipWeaponMultiblock,
-			HeavyPlasmaCannonStarshipWeaponMultiblock
+			HeavyPlasmaCannonStarshipWeaponMultiblock,
+			HeavyTorpedoStarshipWeaponMultiblock
 		)
 
 

@@ -11,7 +11,7 @@ import net.kyori.adventure.text.Component.text
 import org.bukkit.block.BlockFace
 
 object HeavyTorpedoStarshipWeaponMultiblock : SignlessStarshipWeaponMultiblock<HeavyTorpedoWeaponSubsystem>(), DisplayNameMultilblock {
-	override val key: String = "heavy torpedo"
+	override val key: String = "heavy_torpedo"
 	override fun createSubsystem(starship: ActiveStarship, pos: Vec3i, face: BlockFace): HeavyTorpedoWeaponSubsystem {
 		return HeavyTorpedoWeaponSubsystem(starship, pos, face)
 	}
@@ -22,8 +22,8 @@ object HeavyTorpedoStarshipWeaponMultiblock : SignlessStarshipWeaponMultiblock<H
 		get() = text("A heavy weapon with a heavy homing projectile.")
 
 	override fun MultiblockShape.buildStructure() {
-		at(+0, +0, +0).sponge()
-		at(+0, +0, +1).sponge()
+		at(+0, +0, +0).ironBlock()
+		at(+0, +0, +1).ironBlock()
 		at(+0, +0, +2).dispenser()
 	}
 }
