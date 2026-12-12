@@ -71,6 +71,7 @@ class SignatureTypeRegistry : Registry<SignatureType>(RegistryKeys.SIGNATURE_TYP
 			scannableBehavior = ScannableBehavior(
 				onScan = { signature, starship ->
 					if (signature.scanned) return@ScannableBehavior
+					SignatureManager.activeSignatures.remove(signature)
 					val pasteResult = signature.signatureType.schematicBehavior?.generateSchematic(signature.location, SignatureManager.schematicCache)
 					if (pasteResult == false) {
 						starship.serverError("Could not generate asteroid field")
