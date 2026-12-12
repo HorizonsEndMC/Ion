@@ -11,7 +11,7 @@ import org.bukkit.Color
 import org.bukkit.Location
 import org.bukkit.util.Vector
 
-class HeavyPlasmaCannonProjectile(
+class HeavyPlasmaLaserProjectile(
 	source: ProjectileSource,
 	name: Component,
 	loc: Location,
