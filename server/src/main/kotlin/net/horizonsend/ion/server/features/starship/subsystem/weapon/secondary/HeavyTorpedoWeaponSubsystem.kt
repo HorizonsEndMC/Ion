@@ -32,6 +32,6 @@ class HeavyTorpedoWeaponSubsystem(
 	}
 
 	override fun getName(): Component {
-		return Component.text("Proton Torpedo")
+		return Component.text("Heavy Proton Torpedo")
 	}
 }

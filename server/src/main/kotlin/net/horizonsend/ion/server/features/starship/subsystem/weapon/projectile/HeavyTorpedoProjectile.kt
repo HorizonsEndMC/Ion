@@ -18,5 +18,5 @@ class HeavyTorpedoProjectile(
 	originalTarget: Vector,
 	baseAimDistance: Int,
 ) : TrackingLaserProjectile<HeavyTorpedoProjectileBalancing>(source, name, loc, dir, shooter, originalTarget, baseAimDistance, HeavyTorpedoStarshipWeaponMultiblock.damageType) {
-	override val color: Color = Color.fromRGB(255, 0, 255)
+	override val color: Color = Color.fromRGB(180, 0, 140)
 }
