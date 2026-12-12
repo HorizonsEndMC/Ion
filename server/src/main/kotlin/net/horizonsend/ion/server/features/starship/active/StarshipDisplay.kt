@@ -9,6 +9,7 @@ import net.horizonsend.ion.server.features.cache.PlayerCache
 import net.horizonsend.ion.server.features.starship.Interdiction
 import net.horizonsend.ion.server.features.starship.StarshipType
 import net.horizonsend.ion.server.features.starship.control.controllers.player.PlayerController
+import net.horizonsend.ion.server.features.starship.control.controllers.player.UnpilotedController
 import net.horizonsend.ion.server.features.starship.hyperspace.Hyperspace
 import net.horizonsend.ion.server.features.starship.hyperspace.HyperspaceMovement
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
@@ -62,7 +63,8 @@ object StarshipDisplay : IonServerComponent(true) {
 		val displayName = starship.identifier
 		val controller = starship.controller
 		if (controller is PlayerController) {
-			if (!DynmapPlugin.plugin.getPlayerVisbility(controller.player)) {
+			val ownerOnlyHiddenByStealthShip = controller is UnpilotedController && ActiveStarshipMechanics.isHiddenOnlyByStealthShip(controller.player)
+			if (!DynmapPlugin.plugin.getPlayerVisbility(controller.player) && !ownerOnlyHiddenByStealthShip) {
 				removeMarkersInSet(starship.charIdentifier, starshipsIcons.get(starship.charIdentifier), starshipMarkers)
 				return
 			}
