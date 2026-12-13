@@ -816,7 +816,73 @@ object AITemplateRegistry {
 			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(3000.0))
 			.build()
 	)
-
+	// START_PRIVATEER_T2
+	val GRYPHON_II = registerTemplate(
+		builder(
+			identifier = "GRYPHON_II",
+			template = StarshipTemplateRegistry.GRYPHON_II,
+			controllerFactory = AIControllerFactories.scrambler,
+			engagementRange = 750.0,
+		)
+			.addFactionConfiguration(SYSTEM_DEFENSE_FORCES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.8))
+			.addRewardProvider(CreditRewardProviderConfiguration(3500.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(4000.0))
+			.build()
+	)
+	val STILETTO_II = registerTemplate(
+		builder(
+			identifier = "STILETTO_II",
+			template = StarshipTemplateRegistry.STILETTO_II,
+			controllerFactory = AIControllerFactories.assaultgunship,
+			engagementRange = 750.0,
+		)
+			.addFactionConfiguration(SYSTEM_DEFENSE_FORCES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.85))
+			.addRewardProvider(CreditRewardProviderConfiguration(3750.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(4000.0))
+			.build()
+	)
+	val TENETA_II = registerTemplate(
+		builder(
+			identifier = "TENETA_II",
+			template = StarshipTemplateRegistry.TENETA_II,
+			controllerFactory = AIControllerFactories.heavystarfighter,
+			engagementRange = 750.0,
+		)
+			.addFactionConfiguration(SYSTEM_DEFENSE_FORCES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.85))
+			.addRewardProvider(CreditRewardProviderConfiguration(3750.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(4000.0))
+			.build()
+	)
+	val VETERAN_II = registerTemplate(
+		builder(
+			identifier = "VETERAN_II",
+			template = StarshipTemplateRegistry.VETERAN_II,
+			controllerFactory = AIControllerFactories.assaultgunship,
+			engagementRange = 750.0,
+		)
+			.addFactionConfiguration(SYSTEM_DEFENSE_FORCES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.85))
+			.addRewardProvider(CreditRewardProviderConfiguration(3750.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(4000.0))
+			.build()
+	)
+	val HOSPITALLER = registerTemplate(
+		builder(
+			identifier = "HOSPITALLER",
+			template = StarshipTemplateRegistry.HOSPITALLER,
+			controllerFactory = AIControllerFactories.frigate,
+			engagementRange = 750.0,
+		)
+			.addFactionConfiguration(SYSTEM_DEFENSE_FORCES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.90))
+			.addRewardProvider(CreditRewardProviderConfiguration(5500.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(4500.0))
+			.build()
+	)
+	// END_PRIVATEER_T2
 	// END_PRIVATEER
 	// START_EXPLORER
 
