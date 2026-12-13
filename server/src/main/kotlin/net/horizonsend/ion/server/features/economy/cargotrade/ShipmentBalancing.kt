@@ -31,7 +31,7 @@ object ShipmentBalancing : IonServerComponent() {
 			val maxExpireDays: Int = 6,
 			val routeValueExponent: Double = 2.0,
 			val minShipmentSize: Int = 1,
-			val maxShipmentSize: Int = 219
+			val maxShipmentSize: Int = 1252
 		)
 
 		@Serializable
