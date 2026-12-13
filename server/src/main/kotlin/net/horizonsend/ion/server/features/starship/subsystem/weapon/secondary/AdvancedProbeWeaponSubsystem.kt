@@ -37,6 +37,7 @@ import net.horizonsend.ion.server.miscellaneous.utils.Tasks
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.Vec3i
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.text
+import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor.DARK_GREEN
 import net.kyori.adventure.text.format.NamedTextColor.GREEN
 import net.kyori.adventure.text.format.NamedTextColor.WHITE
@@ -133,7 +134,7 @@ class AdvancedProbeWeaponSubsystem(
 					pilot,
 					text(distance, distanceColor),
 					text(direction, HE_MEDIUM_GRAY),
-					bracketed(text("${ship.centerOfMass.x}, ${ship.centerOfMass.z}", HE_DARK_GRAY))
+					copyableCoordinates(bracketed(text("${ship.centerOfMass.x}, ${ship.centerOfMass.z}", HE_DARK_GRAY)), ship.centerOfMass.x, ship.centerOfMass.z)
 				)
 				shooter.sendMessage(line)
 			}
@@ -171,7 +172,7 @@ class AdvancedProbeWeaponSubsystem(
 					paramColor = HE_LIGHT_GRAY,
 					useQuotesAroundObjects = true,
 					name,
-					bracketed(text("${location.x.toInt()}, ${location.z.toInt()}", distanceColor)),
+					copyableCoordinates(bracketed(text("${location.x.toInt()}, ${location.z.toInt()}", distanceColor)), location.x.toInt(), location.z.toInt()),
 					text(distance, distanceColor),
 				)
 				shooter.sendMessage(line)
@@ -199,7 +200,7 @@ class AdvancedProbeWeaponSubsystem(
 					paramColor = HE_LIGHT_GRAY,
 					useQuotesAroundObjects = true,
 					name,
-					bracketed(text("World: ${location.world.name}, x: ${location.x.toInt()} z: ${location.z.toInt()}", distanceColor)),
+					copyableCoordinates(bracketed(text("World: ${location.world.name}, x: ${location.x.toInt()} z: ${location.z.toInt()}", distanceColor)), location.x.toInt(), location.z.toInt()),
 					text(distance.toInt(), distanceColor)
 				)
 				shooter.sendMessage(line)
@@ -208,6 +209,9 @@ class AdvancedProbeWeaponSubsystem(
 			shooter.sendMessage(lineBreakWithCenterText(text("[SCANNER PROBE SCAN END]", HE_DARK_GRAY)))
 		}
 	}
+
+	private fun copyableCoordinates(coordinates: Component, x: Int, z: Int): Component =
+		coordinates.hoverEvent(text("Click to copy")).clickEvent(ClickEvent.copyToClipboard("$x $z"))
 
 	override fun getName(): Component {
 		return text("Probe")
