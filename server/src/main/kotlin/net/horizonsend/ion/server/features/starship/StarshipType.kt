@@ -1242,7 +1242,7 @@ enum class StarshipType(
 		miningLaserTier = 0,
 		overridePermission = "ion.ships.override.80",
 		sinkProvider = SinkProvider.SinkProviders.PLAYER,
-		requiredWorldFlags = setOf(WorldFlag.SPACE_WORLD),
+		requiredWorldFlags = setOf(),
 		balancingSupplier = ConfigurationFiles.starshipBalancing().shipClasses::jumpFreighter,
 		disallowedWorldFlags = setOf(WorldFlag.PLANET_SIEGE_WORLD),
 	),

@@ -519,7 +519,7 @@ object PilotedStarships : IonServerComponent() {
 		return true
 	}
 
-	fun tryRelease(starship: ActiveControlledStarship, bypassCombatTag: Boolean = false): Boolean {
+	fun tryRelease(starship: ActiveControlledStarship, bypassCombatTag: Boolean = false, onDeactivated: () -> Unit = {}): Boolean {
 		val controller = starship.controller
 
 		if (!StarshipReleaseEvent(starship, controller).callEvent()) return false
@@ -566,7 +566,7 @@ object PilotedStarships : IonServerComponent() {
 
 		unpilot(starship)
 
-		DeactivatedPlayerStarships.deactivateAsync(starship)
+		DeactivatedPlayerStarships.deactivateAsync(starship, callback = onDeactivated)
 
 		playSoundInRadius(
 			starship.centerOfMass.toLocation(starship.world),
@@ -598,7 +598,7 @@ object PilotedStarships : IonServerComponent() {
 		return false
 	}
 
-	private fun ActiveControlledStarship.isTouchingExternalBlock(): Boolean {
+	internal fun ActiveControlledStarship.isTouchingExternalBlock(): Boolean {
 		for (key in blocks) {
 			val x = blockKeyX(key)
 			val y = blockKeyY(key)
