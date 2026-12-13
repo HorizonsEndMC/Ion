@@ -428,10 +428,10 @@ data class NewStarshipBalancing(
 			maxSneakFlyAccel = 3,
 			warmupTime = 60,
 			interdictionRange = 4500,
-			jumpStrength = 4.0,
+			jumpStrength = 3.0,
 			wellStrength = 1.0,
 			hyperspaceRangeMultiplier = 3.0,
-			cruiseSpeedMultiplier = 1.0,
+			cruiseSpeedMultiplier = 0.45,
 			shieldPowerMultiplier = 0.90,
 			weaponOverrides = listOf(
 				TriTurretBalancing(
