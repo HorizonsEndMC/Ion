@@ -23,6 +23,19 @@ import kotlin.math.min
 class ShipPistonCrateSink(private val starship: ActiveControlledStarship) : CrateSink {
 	override fun validate(player: Player): ValidatorResult<*> = FreighterCargoTransfer.validateShip(player, starship)
 
+	/**
+	 * How many crates the ship can actually take right now: free piston slots, capped by the
+	 * remaining crate limit. Matches what [deliver] can place, so the prompt never offers more.
+	 */
+	override fun maxCrateCount(player: Player): Int {
+		val keys = starship.blocks
+		val slots = FreighterCargoTransfer.findPistonSlots(starship.world, keys).size
+		val existing = FreighterCargoTransfer.countExistingCrates(starship.world, keys)
+		val capacity = FreighterCargoTransfer.remainingCrateCapacity(starship.type, starship.blocks.size, existing)
+
+		return min(slots, capacity)
+	}
+
 	override fun deliver(player: Player, crateItem: ItemStack, count: Int, dropRemainder: (Int) -> Unit) {
 		FreighterCargoTransfer.runReleaseCycle(
 			player, starship,

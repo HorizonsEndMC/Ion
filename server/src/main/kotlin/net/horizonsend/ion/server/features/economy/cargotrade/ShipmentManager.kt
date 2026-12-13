@@ -234,7 +234,16 @@ object ShipmentManager : IonServerComponent() {
 			.maxOf { (min(0.015 * it.maxSize, sqrt(it.maxSize.toDouble())) * it.crateLimitMultiplier).toInt() }
 
 		val min = balancing.generator.minShipmentSize
-		val max = min(balancing.generator.maxShipmentSize, maxCrateCount)
+		val max = minOf(
+			balancing.generator.maxShipmentSize,
+			maxCrateCount,
+			sink.maxCrateCount(player) ?: Int.MAX_VALUE,
+		)
+
+		if (max < min) {
+			player.userError("Your starship only has room for $max crates, and the smallest shipment is $min crates!")
+			return
+		}
 
 		player.openInputMenu(
 			prompt = "Select amount of crates:".toComponent(),

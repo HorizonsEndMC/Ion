@@ -28,6 +28,12 @@ interface CrateSink {
 	 * Must eventually call [dropRemainder] exactly once with the number of undelivered crates (may be 0).
 	 */
 	fun deliver(player: Player, crateItem: ItemStack, count: Int, dropRemainder: (Int) -> Unit)
+
+	/**
+	 * How many crates this sink can accept for [player], or null to use the default
+	 * shipment-size limit. Called synchronously when sizing the purchase amount prompt.
+	 */
+	fun maxCrateCount(player: Player): Int? = null
 }
 
 /**
