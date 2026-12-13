@@ -53,13 +53,13 @@ class FreighterCargoMenu(
 	)
 
 	private val exportButton = FeedbackLike.withHandler(
-		{ GuiItem.EMPTY.makeItem(text("Export Cargo")) },
+		{ GuiItem.PLUS.makeItem(text("Export Cargo")) },
 		fallbackLoreProvider = Supplier { exportDescription },
 		clickHandler = { _, _ -> handleExport() }
 	)
 
 	private val importButton = FeedbackLike.withHandler(
-		{ GuiItem.EMPTY.makeItem(text("Import Cargo")) },
+		{ GuiItem.MINUS.makeItem(text("Import Cargo")) },
 		fallbackLoreProvider = Supplier { importDescription },
 		clickHandler = { _, _ -> handleImport() }
 	)
