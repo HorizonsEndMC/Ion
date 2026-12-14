@@ -14,7 +14,6 @@ import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.BlockStateMeta
-import kotlin.math.min
 
 /**
  * A [CrateSink] that places purchased crates on the free sticky pistons of a Jump Freighter.
@@ -29,11 +28,12 @@ class ShipPistonCrateSink(private val starship: ActiveControlledStarship) : Crat
 	 */
 	override fun maxCrateCount(player: Player): Int {
 		val keys = starship.blocks
-		val slots = FreighterCargoTransfer.findPistonSlots(starship.world, keys).size
 		val existing = FreighterCargoTransfer.countExistingCrates(starship.world, keys)
 		val capacity = FreighterCargoTransfer.remainingCrateCapacity(starship.type, starship.blocks.size, existing)
+		if (capacity <= 0) return 0
 
-		return min(slots, capacity)
+		// Scanning stops once we have capacity slots, so the result is already capped.
+		return FreighterCargoTransfer.findPistonSlots(starship.world, keys, capacity).size
 	}
 
 	override fun deliver(player: Player, crateItem: ItemStack, count: Int, dropRemainder: (Int) -> Unit) {
@@ -47,12 +47,11 @@ class ShipPistonCrateSink(private val starship: ActiveControlledStarship) : Crat
 				if (state == null) {
 					player.userError("Could not read your starship after release, dropping the crates at your feet!")
 				} else {
-					val slots = FreighterCargoTransfer.findPistonSlots(world, state.blockMap.keys)
 					val existing = FreighterCargoTransfer.countExistingCrates(world, state.blockMap.keys)
 					val capacity = FreighterCargoTransfer.remainingCrateCapacity(starship.type, state.blockMap.size, existing)
-					val cap = min(slots.size, capacity)
+					val cap = minOf(capacity, count)
 
-					for (slot in slots.take(cap)) {
+					for (slot in FreighterCargoTransfer.findPistonSlots(world, state.blockMap.keys, cap)) {
 						try {
 							if (placeCrate(player, crateItem, slot)) placed++
 						} catch (e: Exception) {

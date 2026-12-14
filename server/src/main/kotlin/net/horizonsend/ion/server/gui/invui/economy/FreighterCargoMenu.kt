@@ -73,15 +73,16 @@ class FreighterCargoMenu(
 
 		val city = cityResult.result ?: return exportButton.updateWith(cityResult)
 
-		val slots = FreighterCargoTransfer.findPistonSlots(starship.world, starship.blocks)
-		if (slots.isEmpty()) {
-			return exportButton.updateWith(ValidatorResult.FailureResult<Any>(text("Your starship has no free sticky pistons for cargo crates!",
+		// Capacity first: it is a single pass, and it bounds the piston sweep to the slots we can fill.
+		val existing = FreighterCargoTransfer.countExistingCrates(starship.world, starship.blocks)
+		val capacity = FreighterCargoTransfer.remainingCrateCapacity(starship.type, starship.blocks.size, existing)
+		if (capacity <= 0) {
+			return exportButton.updateWith(ValidatorResult.FailureResult<Any>(text("Your starship has reached its cargo crate limit!",
 				NamedTextColor.RED)))
 		}
 
-		val existing = FreighterCargoTransfer.countExistingCrates(starship.world, starship.blocks)
-		if (FreighterCargoTransfer.remainingCrateCapacity(starship.type, starship.blocks.size, existing) <= 0) {
-			return exportButton.updateWith(ValidatorResult.FailureResult<Any>(text("Your starship has reached its cargo crate limit!",
+		if (FreighterCargoTransfer.findPistonSlots(starship.world, starship.blocks, capacity).isEmpty()) {
+			return exportButton.updateWith(ValidatorResult.FailureResult<Any>(text("Your starship has no free sticky pistons for cargo crates!",
 				NamedTextColor.RED)))
 		}
 
