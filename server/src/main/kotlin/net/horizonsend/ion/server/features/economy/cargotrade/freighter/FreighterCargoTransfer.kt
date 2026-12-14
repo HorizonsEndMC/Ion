@@ -111,9 +111,13 @@ object FreighterCargoTransfer {
 	/**
 	 * Finds every usable sticky piston slot on the ship, matching CrateRestrictions' placement rules:
 	 * a retracted sticky piston, an air target, one air block beyond it, and no adjacent shulker.
+	 * Scanning stops as soon as [limit] slots are found, so callers that only need a bounded number
+	 * of slots never pay for a full sweep of a 32k block ship.
 	 */
-	fun findPistonSlots(world: World, keys: Iterable<Long>): List<PistonSlot> {
+	fun findPistonSlots(world: World, keys: Iterable<Long>, limit: Int = Int.MAX_VALUE): List<PistonSlot> {
 		val slots = mutableListOf<PistonSlot>()
+
+		if (limit <= 0) return slots
 
 		for (key in keys) {
 			val x = blockKeyX(key)
@@ -134,6 +138,7 @@ object FreighterCargoTransfer {
 			if (hasAdjacentCrate(world, target)) continue
 
 			slots += PistonSlot(target, pistonBlock, face)
+			if (slots.size >= limit) return slots
 		}
 
 		return slots
