@@ -159,7 +159,7 @@ object ShipmentManager : IonServerComponent() {
 
 	private fun getShipments(territoryId: Oid<Territory>): List<UnclaimedShipment> = shipments[territoryId] ?: listOf()
 
-	fun openShipmentSelectMenu(player: Player, cityInfo: TradeCityData) = Tasks.async {
+	fun openShipmentSelectMenu(player: Player, cityInfo: TradeCityData, sink: CrateSink = PlayerDropCrateSink) = Tasks.async {
 		val gui = PagedGui.items()
 			.setStructure(
 				". . . . . . . . .",
@@ -171,7 +171,7 @@ object ShipmentManager : IonServerComponent() {
 
 		getShipments(cityInfo.territoryId).forEachIndexed { index, shipment: UnclaimedShipment ->
 			if (shipment.isAvailable) {
-				gui.setItem(index, 1, getCrateMenuItem(shipment, player))
+				gui.setItem(index, 1, getCrateMenuItem(shipment, player, sink))
 				gui.setItem(index, 2, getPlanetItem(shipment))
 			}
 		}
@@ -196,14 +196,14 @@ object ShipmentManager : IonServerComponent() {
 			}
 	}
 
-	private fun getCrateMenuItem(shipment: UnclaimedShipment, player: Player): AbstractItem {
+	private fun getCrateMenuItem(shipment: UnclaimedShipment, player: Player, sink: CrateSink): AbstractItem {
 		val item = CrateItems[CargoCrates[shipment.crate]]
 
 		item.updateLore(getCrateItemLore(shipment).map { deserializeComponent(it, legacyAmpersand) })
 
 		return item.makeGuiButton { _, _ ->
 			player.closeInventory()
-			openAmountPrompt(player, shipment)
+			openAmountPrompt(player, shipment, sink)
 		}
 	}
 
@@ -226,7 +226,7 @@ object ShipmentManager : IonServerComponent() {
 		return shipment.to.planetIcon.makeGuiButton { _, _ ->  }
 	}
 
-	private fun openAmountPrompt(player: Player, shipment: UnclaimedShipment) {
+	private fun openAmountPrompt(player: Player, shipment: UnclaimedShipment, sink: CrateSink) {
 		val maxCrateCount = StarshipType.entries
 			.filter { it.canUse(player) }
 			.filter { it.typeCategory == TypeCategory.TRADE_SHIP }
@@ -234,7 +234,18 @@ object ShipmentManager : IonServerComponent() {
 			.maxOf { (min(0.015 * it.maxSize, sqrt(it.maxSize.toDouble())) * it.crateLimitMultiplier).toInt() }
 
 		val min = balancing.generator.minShipmentSize
-		val max = min(balancing.generator.maxShipmentSize, maxCrateCount)
+		// A sink with its own cap (e.g. free piston slots) can raise the limit above the global
+		// shipment size, up to what the largest usable trade ship can carry.
+		val sinkCap = sink.maxCrateCount(player)
+		val max = if (sinkCap == null)
+			minOf(balancing.generator.maxShipmentSize, maxCrateCount)
+		else
+			minOf(sinkCap, maxCrateCount)
+
+		if (max < min) {
+			player.userError("Your starship only has room for $max crates, and the smallest shipment is $min crates!")
+			return
+		}
 
 		player.openInputMenu(
 			prompt = "Select amount of crates:".toComponent(),
@@ -248,7 +259,7 @@ object ShipmentManager : IonServerComponent() {
 		) { _, result ->
 			if (result !is ValidatorResult.ValidatorSuccessSingleEntry) return@openInputMenu
 
-			giveShipment(player, shipment, result.result)
+			giveShipment(player, shipment, result.result, sink)
 			return@openInputMenu
 		}
 	}
@@ -258,7 +269,14 @@ object ShipmentManager : IonServerComponent() {
 	private const val TRADE_LIMIT_PER_CITY_PER_DAY = 3
 	 */
 
-	private fun giveShipment(player: Player, shipment: UnclaimedShipment, count: Int) {
+	private fun giveShipment(player: Player, shipment: UnclaimedShipment, count: Int, sink: CrateSink) {
+		val validation = sink.validate(player)
+
+		if (!validation.isSuccess()) {
+			validation.sendReasonIfFailure(player)
+			return
+		}
+
 		val cost = getCost(shipment, count)
 
 		if (!VAULT_ECO.has(player, cost)) {
@@ -340,7 +358,7 @@ object ShipmentManager : IonServerComponent() {
 				}
 				 */
 
-				completePurchase(player, shipment, item, count)
+				completePurchase(player, shipment, item, count, sink)
 				player.closeInventory()
 			}
 		}
@@ -348,10 +366,14 @@ object ShipmentManager : IonServerComponent() {
 
 	private fun getCost(shipment: UnclaimedShipment, count: Int) = shipment.crateCost * count
 
-	private fun completePurchase(player: Player, shipment: UnclaimedShipment, crateItem: ItemStack, count: Int) {
+	private fun completePurchase(player: Player, shipment: UnclaimedShipment, crateItem: ItemStack, count: Int, sink: CrateSink) {
 		VAULT_ECO.withdrawPlayer(player, getCost(shipment, count))
 		shipment.isAvailable = false
-		spawnCrateItems(player, crateItem, count)
+		sink.deliver(player, crateItem, count) { remainder ->
+			if (remainder > 0) {
+				spawnCrateItems(player, crateItem, remainder)
+			}
+		}
 		sendAcceptedMessages(shipment, player, count)
 	}
 
@@ -409,16 +431,14 @@ object ShipmentManager : IonServerComponent() {
 	 * Called for when a player clicks an importer NPC.
 	 * Goes through all crates in inventory and processes them and sells them.
 	 */
-	fun onImport(player: Player, city: TradeCityData) {
+	fun onImport(player: Player, city: TradeCityData, source: CrateSource = PlayerInventoryCrateSource(player)) {
 		/* a set of all the shipment ids present in the items.
 		* it is a set rather than a list to limit it to one entry per shipment id */
-		val detectedShipments: Set<String> = player.inventory.asSequence().filterNotNull()
-			.filter { CargoCrates[it] != null }
-			.mapNotNull { getShipmentItemId(it) }
-			.toSet()
+		val detectedShipments: Set<String> = source.collectShipmentIds()
 
 		if (detectedShipments.isEmpty()) {
-			player.userErrorAction("No cargo crates with a mission in your inventory to import!")
+			player.userErrorAction(source.emptyMessage)
+			source.onImportFinished()
 			return
 		}
 
@@ -431,6 +451,7 @@ object ShipmentManager : IonServerComponent() {
 
 				if (!player.isOnline) {
 					// all we've done is fill info, no harm in gracefully stopping
+					source.onImportFinished()
 					return@sync
 				}
 
@@ -438,29 +459,28 @@ object ShipmentManager : IonServerComponent() {
 				var credits = 0.0 // total credits to give to the player in revenue
 				var xp = 0.0 // total HEXP to reward the player
 
-				for ((index: Int, item: ItemStack?) in player.inventory.contents.withIndex()) {
-					if (item == null) {
-						continue
+				try {
+					source.consumeCrates { shipmentId ->
+						val delivery = deliveries[shipmentId] ?: return@consumeCrates ConsumeResult.SKIP
+
+						if (delivery.newDeliveredCrates >= delivery.totalCrates) {
+							player.userError("Can't sell more crates than total crates!")
+							return@consumeCrates ConsumeResult.STOP
+						}
+
+						delivery.newDeliveredCrates++
+						updatedShipments += shipmentId
+
+						credits += if (delivery.isReturn) delivery.crateCost else delivery.crateRevenue
+
+						if (!delivery.isReturn) {
+							xp += balancing.importExport.baseCrateXP
+						}
+
+						ConsumeResult.CONSUMED
 					}
-
-					val shipmentId = getShipmentItemId(item) ?: continue
-					val delivery = deliveries[shipmentId] ?: continue
-
-					if (delivery.newDeliveredCrates >= delivery.totalCrates) {
-						player.userError("Can't sell more crates than total crates!")
-						break
-					}
-
-					delivery.newDeliveredCrates++
-					updatedShipments += shipmentId
-
-					credits += if (delivery.isReturn) delivery.crateCost else delivery.crateRevenue
-
-					if (!delivery.isReturn) {
-						xp += balancing.importExport.baseCrateXP
-					}
-
-					player.inventory.setItem(index, null)
+				} finally {
+					source.onImportFinished()
 				}
 
 				val updatedDeliveries = updatedShipments.mapNotNull { deliveries[it] }

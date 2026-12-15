@@ -213,7 +213,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                 emptyMessage(delayTicks = 20L),
                 SendDelayedMessage(text("Welcome to Horizon's End!", GOLD, BOLD), delayTicks = 20L, EffectTiming.START),
                 SendDelayedMessage(text("This is the start of the tutorial.", GRAY, ITALIC), delayTicks = 20L, EffectTiming.START),
-                SendDelayedMessage(text("Exit the cryopod room to begin.", GRAY, ITALIC), delayTicks = 20L, EffectTiming.START),
+                SendDelayedMessage(text("Go to the marked location to begin", GRAY, ITALIC), delayTicks = 20L, EffectTiming.START),
                 emptyMessage(delayTicks = 20L),
                 emptyMessage(delayTicks = 20L),
 
@@ -266,10 +266,8 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                     NEXT_PHASE_SOUND,
                     //SPAWN_PIRATES,
                     emptyMessage(),
-                    SendMessage(text("The ships's communication system crackles to life:", GRAY, ITALIC), null),
-                    SendMessage(text("This is your captain speaking, we're under attack by pirates!", YELLOW, ITALIC), null),
-                    SendMessage(text("They hit the main reactor! All passengers, abandon ship!", YELLOW, ITALIC), null),
-                    SendMessage(text("Proceed to the elevator down to the hangar bay!", AQUA, ITALIC), null),
+                    SendMessage(text("The ship is under attack, abandon ship!", YELLOW, ITALIC), null),
+                    SendMessage(text("Proceed to the ELEVATOR down to the hangar bay!", AQUA, ITALIC), null),
                     emptyMessage(),
                 ),
 
@@ -316,7 +314,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
             ),
             description = PhaseDescription(
                 description = ofChildren(
-                    text("- Find the backup crew elevator at the stern of the ship, at: "),
+                    text("- Find the backup ELEVATOR at the stern of the ship, at: "),
                     text("{0}")
                 ),
                 position = Vec3i(4, 1, -19)
@@ -332,7 +330,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                     emptyMessage(),
                     SendMessage(
                         text(
-                            "Smoke bellows out of the smouldering remains of an elevator, the dorsal hull appears to have taken a direct hit from enemy fire.",
+                            "This elevator is broken, take the backup!",
                             GRAY,
                             ITALIC
                         ), null
@@ -379,7 +377,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
             description = PhaseDescription(
                 description = template(
                     text("- Activate the elevator by {0} and {1} while standing on the {2}"),
-                    text("holding your controller (Clock) ", GREEN),
+                    text("holding your CONTROLLER (Clock) ", GREEN),
                     text("SNEAKING ", AQUA),
                     text("Glass Block ", GREEN),
                 )
@@ -395,7 +393,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                     emptyMessage(),
                     SendMessage(
                         text(
-                            "To use the elevator, hold your controller (clock), stand on the glass block, and sneak.",
+                            "To use the elevator, hold your CONTROLLER (clock), stand on the glass block, and SNEAK.",
                             AQUA,
                             ITALIC
                         ), null
@@ -443,7 +441,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                     emptyMessage(),
                     SendMessage(
                         text(
-                            "Quick, make your way through the crew quarters and maintenance bays to the hangar bay!",
+                            "Make your way to the hangar bay!",
                             GRAY,
                             ITALIC
                         ), null
@@ -552,7 +550,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                 emptyMessage(),
                 SendMessage(
                     template(
-                        text("Quick, you'll need to grab some fuel for the escape pod's emergency hyperdrive. {0}.", GRAY, ITALIC),
+                        text("Quick, you'll need to grab some fuel for the escape pod. {0}.", GRAY, ITALIC),
                         text("You can find some in that cargo container", AQUA, ITALIC)
                     ), EffectTiming.START
                 ),
@@ -618,7 +616,6 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
                     ),
                     SendMessage(
                         template(
-                            text("Now quick! {0} before the ship is completely lost!", GRAY, ITALIC),
                             text("Make your way to the escape pod", AQUA, ITALIC)
                         ), EffectTiming.START
                     ),
@@ -864,7 +861,7 @@ class SequencePhaseRegistry : Registry<SequencePhase>(RegistryKeys.SEQUENCE_PHAS
             description = PhaseDescription(
                 description = template(
                     text("- Turn the escape pod left by pressing your {0} key"),
-                    text("DROP ITEM ", AQUA),
+                    text("DROP ITEM", AQUA),
                 )
             ),
             effects = listOf(

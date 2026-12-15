@@ -428,10 +428,10 @@ data class NewStarshipBalancing(
 			maxSneakFlyAccel = 3,
 			warmupTime = 60,
 			interdictionRange = 4500,
-			jumpStrength = 4.0,
+			jumpStrength = 3.0,
 			wellStrength = 1.0,
 			hyperspaceRangeMultiplier = 3.0,
-			cruiseSpeedMultiplier = 1.0,
+			cruiseSpeedMultiplier = 0.45,
 			shieldPowerMultiplier = 0.90,
 			weaponOverrides = listOf(
 				TriTurretBalancing(
@@ -1049,6 +1049,8 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				PulseCannonBalancing(fireRestrictions = FireRestrictions(canFire = false, minBlockCount = 1000, maxBlockCount = 4000)),
 				TorpedoBalancing(fireRestrictions = FireRestrictions(canFire = false)),
+				PlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
+				HeavyLaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				PhaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				TriTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
@@ -1266,7 +1268,7 @@ data class NewStarshipBalancing(
 				TriTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				LaserCannonBalancing(fireRestrictions = FireRestrictions(canFire = false), firePowerConsumption = 420),
-				SwarmMissileBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(6))
+				SwarmMissileBalancing(fireRestrictions = FireRestrictions(canFire = false), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(6))
 			),
 			forbiddenMultiblocks = listOf(
 				IncompatibleSubsystemInfo(
@@ -1500,6 +1502,7 @@ data class NewStarshipBalancing(
 			weaponOverrides = listOf(
 				IonTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				HeavyTurretBalancing(fireRestrictions = FireRestrictions(canFire = false)),
+				HeavyLaserBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				ArsenalRocketBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				LaserCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
 				PlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = false)),
