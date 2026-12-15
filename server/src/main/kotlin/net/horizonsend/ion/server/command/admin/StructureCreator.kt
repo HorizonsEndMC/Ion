@@ -134,7 +134,7 @@ object StructureCreator : SLCommand() {
 			CustomBlockKeys.ENRICHED_URANIUM_BLOCK -> ".enrichedUraniumBlock()"
 			CustomBlockKeys.NETHERITE_CASING -> ".netheriteCasing()"
 			CustomBlockKeys.FLUID_INPUT -> ".fluidInput()"
-			else -> ".customBlock(CustomBlocksKeys.${registryKey.key}.getValue())"
+			else -> ".customBlock(CustomBlockKeys.${registryKey.key}.getValue())"
 		}
 
 		return when {

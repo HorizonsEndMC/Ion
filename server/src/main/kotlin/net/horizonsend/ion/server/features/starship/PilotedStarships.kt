@@ -38,6 +38,7 @@ import net.horizonsend.ion.server.features.starship.event.StarshipReleaseEvent
 import net.horizonsend.ion.server.features.starship.event.StarshipUnpilotEvent
 import net.horizonsend.ion.server.features.starship.hyperspace.Hyperspace
 import net.horizonsend.ion.server.features.starship.modules.StandardRewardsProvider
+import net.horizonsend.ion.server.features.starship.subsystem.checklist.SupercapitalReactorSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.LandingGearSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.MiningLaserSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.reactor.ReactorSubsystem
@@ -56,6 +57,7 @@ import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKeyX
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKeyY
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKeyZ
 import net.horizonsend.ion.server.miscellaneous.utils.createData
+import net.horizonsend.ion.server.miscellaneous.utils.getBlockIfLoaded
 import net.horizonsend.ion.server.miscellaneous.utils.isPilot
 import net.horizonsend.ion.server.miscellaneous.utils.listen
 import net.kyori.adventure.audience.Audience
@@ -64,6 +66,7 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.bukkit.Bukkit
 import org.bukkit.World
+import org.bukkit.block.Sign
 import org.bukkit.block.data.BlockData
 import org.bukkit.boss.BarColor
 import org.bukkit.boss.BarStyle
@@ -442,6 +445,18 @@ object PilotedStarships : IonServerComponent() {
 					}
 				}
 
+				// A detected reactor sign does not guarantee its full shape was detected as part of this ship.
+				for (reactor in activePlayerStarship.subsystems.filterIsInstance<SupercapitalReactorSubsystem<*>>()) {
+					val (x, y, z) = reactor.pos
+					val sign = getBlockIfLoaded(activePlayerStarship.world, x, y, z)?.getState(false) as? Sign
+
+					if (sign == null || !reactor.multiblock.isDetectedWithShip(sign, activePlayerStarship)) {
+						player.userError("A reactor is not fully contained in the detected ship.")
+						DeactivatedPlayerStarships.deactivateAsync(activePlayerStarship)
+						return@activateAsync
+					}
+				}
+
 				// Check forbidden subsystems
 				for (forbiddenSubsystem in activePlayerStarship.balancing.forbiddenMultiblocks) {
 					if (!forbiddenSubsystem.checkRequirements(activePlayerStarship.subsystems)) {
@@ -519,7 +534,7 @@ object PilotedStarships : IonServerComponent() {
 		return true
 	}
 
-	fun tryRelease(starship: ActiveControlledStarship, bypassCombatTag: Boolean = false): Boolean {
+	fun tryRelease(starship: ActiveControlledStarship, bypassCombatTag: Boolean = false, onDeactivated: () -> Unit = {}): Boolean {
 		val controller = starship.controller
 
 		if (!StarshipReleaseEvent(starship, controller).callEvent()) return false
@@ -566,7 +581,7 @@ object PilotedStarships : IonServerComponent() {
 
 		unpilot(starship)
 
-		DeactivatedPlayerStarships.deactivateAsync(starship)
+		DeactivatedPlayerStarships.deactivateAsync(starship, callback = onDeactivated)
 
 		playSoundInRadius(
 			starship.centerOfMass.toLocation(starship.world),
@@ -598,7 +613,7 @@ object PilotedStarships : IonServerComponent() {
 		return false
 	}
 
-	private fun ActiveControlledStarship.isTouchingExternalBlock(): Boolean {
+	internal fun ActiveControlledStarship.isTouchingExternalBlock(): Boolean {
 		for (key in blocks) {
 			val x = blockKeyX(key)
 			val y = blockKeyY(key)
