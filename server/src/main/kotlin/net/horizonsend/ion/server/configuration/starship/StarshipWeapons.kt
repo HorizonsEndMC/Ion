@@ -1260,8 +1260,8 @@ data class HeavyPlasmaCannonBalancing(
 
 	override var convergeDistance: Double = 16.0,
 	override var projectileSpawnDistance: Int = 3,
-	override var angleRadiansHorizontal: Double = 130.0,
-	override var angleRadiansVertical: Double = 130.0,
+	override var angleRadiansHorizontal: Double = 100.0,
+	override var angleRadiansVertical: Double = 100.0,
 
 	override val projectile: HeavyPlasmaCannonProjectileBalancing = HeavyPlasmaCannonProjectileBalancing()
 ) : StarshipCannonWeaponBalancing<HeavyPlasmaCannonProjectileBalancing> {
@@ -1270,10 +1270,10 @@ data class HeavyPlasmaCannonBalancing(
 
 	@Serializable
 	data class HeavyPlasmaCannonProjectileBalancing(
-		override var range: Double = 160.0,
+		override var range: Double = 170.0,
 		override var speed: Double = 375.0,
 		override var explosionPower: Float = 3.75f,
-		override var starshipShieldDamageMultiplier: Double = 3.0,
+		override var starshipShieldDamageMultiplier: Double = 2.5,
 		override var areaShieldDamageMultiplier: Double = 10.0,
 		override val entityDamage: EntityDamage = RegularDamage(10.0),
 		override val fireSoundNear: SoundInfo = SoundInfo("horizonsend:starship.weapon.plasma_cannon.shoot.near", volume = 1f,pitch = 0.75f, source = Sound.Source.PLAYER),

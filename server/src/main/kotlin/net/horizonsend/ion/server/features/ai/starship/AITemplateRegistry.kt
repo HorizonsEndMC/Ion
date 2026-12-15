@@ -2,6 +2,7 @@ package net.horizonsend.ion.server.features.ai.starship
 
 import net.horizonsend.ion.common.utils.text.colors.ABYSSAL_DESATURATED_RED
 import net.horizonsend.ion.common.utils.text.colors.HEColorScheme
+import net.horizonsend.ion.common.utils.text.colors.PIRATE_SATURATED_RED
 import net.horizonsend.ion.common.utils.text.colors.PRIVATEER_LIGHT_TEAL
 import net.horizonsend.ion.common.utils.text.colors.PRIVATEER_MEDIUM_TEAL
 import net.horizonsend.ion.common.utils.text.colors.WATCHER_STANDARD
@@ -30,6 +31,7 @@ import net.horizonsend.ion.server.features.ai.spawning.formatLocationSupplier
 import net.horizonsend.ion.server.features.ai.spawning.ships.SpawnedShip
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.BagSpawner
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.BagSpawner.Companion.asBagSpawned
+import net.horizonsend.ion.server.features.starship.StarshipType
 import net.horizonsend.ion.server.features.world.WorldSettings.DroppedItem
 import net.kyori.adventure.text.Component.text
 import org.bukkit.Material
@@ -621,7 +623,100 @@ object AITemplateRegistry {
 			)
 			.build()
 	)
+	// START_PIRATE_T2
+	val RANKOR_II = registerTemplate(
+		builder(
+			identifier = "RANKOR_II",
+			template = StarshipTemplateRegistry.RANKOR_II,
+			controllerFactory = AIControllerFactories.heavystarfighter,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.65))
+			.addRewardProvider(CreditRewardProviderConfiguration(4000.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(2500.0))
+			.build()
+	)
+	val MANKAR_II = registerTemplate(
+		builder(
+			identifier = "MANKAR_II",
+			template = StarshipTemplateRegistry.MANKAR_II,
+			controllerFactory = AIControllerFactories.scrambler,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.65))
+			.addRewardProvider(CreditRewardProviderConfiguration(4000.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(2500.0))
+			.build()
+	)
+	val GROZA_II = registerTemplate(
+		builder(
+			identifier = "GROZA_II",
+			template = StarshipTemplateRegistry.GROZA_II,
+			controllerFactory = AIControllerFactories.scrambler,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.65))
+			.addRewardProvider(CreditRewardProviderConfiguration(4000.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(2500.0))
+			.build()
+	)
+	val HIRO_II = registerTemplate(
+		builder(
+			identifier = "RANKOR_II",
+			template = StarshipTemplateRegistry.HIRO_II,
+			controllerFactory = AIControllerFactories.lightstarfighter,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.65))
+			.addRewardProvider(CreditRewardProviderConfiguration(4000.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(2500.0))
+			.build()
+	)
+	val TEMPEST_II = registerTemplate(
+		builder(
+			identifier = "TEMPEST_II",
+			template = StarshipTemplateRegistry.TEMPEST_II,
+			controllerFactory = AIControllerFactories.heavystarfighter,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.65))
+			.addRewardProvider(CreditRewardProviderConfiguration(4000.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(2500.0))
+			.build()
+	)
+	val VELASCO_II = registerTemplate(
+		builder(
+			identifier = "MANTIS_II",
+			template = StarshipTemplateRegistry.VELASCO_II,
+			controllerFactory = AIControllerFactories.heavystarfighter,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.65))
+			.addRewardProvider(CreditRewardProviderConfiguration(4000.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(2500.0))
+			.build()
+	)
+	val MANTIS_II= registerTemplate(
+		builder(
+			identifier = "MANTIS_II",
+			template = StarshipTemplateRegistry.MANTIS_II,
+			controllerFactory = AIControllerFactories.assaultgunship,
+			engagementRange = 750.0
+		)
+			.addFactionConfiguration(PIRATES)
+			.addRewardProvider(SLXPRewardProviderConfiguration(0.70))
+			.addRewardProvider(CreditRewardProviderConfiguration(5500.0))
+			.addRewardProvider(AITemplate.KillStreakRewardProviderConfiguration(3500.0))
+			.build()
+	)
 
+	// END_PIRATE_T2
 	// END_PIRATE
 	// START_PRIVATEER
 
