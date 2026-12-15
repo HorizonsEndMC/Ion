@@ -665,7 +665,7 @@ object AITemplateRegistry {
 	)
 	val HIRO_II = registerTemplate(
 		builder(
-			identifier = "RANKOR_II",
+			identifier = "HIRO_II",
 			template = StarshipTemplateRegistry.HIRO_II,
 			controllerFactory = AIControllerFactories.lightstarfighter,
 			engagementRange = 750.0
@@ -691,7 +691,7 @@ object AITemplateRegistry {
 	)
 	val VELASCO_II = registerTemplate(
 		builder(
-			identifier = "MANTIS_II",
+			identifier = "VELASCO_II",
 			template = StarshipTemplateRegistry.VELASCO_II,
 			controllerFactory = AIControllerFactories.heavystarfighter,
 			engagementRange = 750.0
