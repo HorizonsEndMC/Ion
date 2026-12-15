@@ -790,6 +790,7 @@ object HudIcons : IonServerComponent() {
 					StarshipType.JUMP_FREIGHTER -> BARGE_ICON
 					StarshipType.INDUSTRIAL_COMMAND_SHIP -> BARGE_ICON
                     StarshipType.AI_STARFIGHTER -> STARFIGHTER_ICON
+					StarshipType.AI_LIGHT_STARFIGHTER -> STARFIGHTER_ICON
 					StarshipType.AI_HEAVY_STARFIGHTER -> STARFIGHTER_ICON
 					StarshipType.AI_SCRAMBLER -> STARFIGHTER_ICON
                     StarshipType.AI_GUNSHIP -> GUNSHIP_ICON

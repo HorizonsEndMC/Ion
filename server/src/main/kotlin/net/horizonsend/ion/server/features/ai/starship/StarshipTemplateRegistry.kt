@@ -440,7 +440,57 @@ object StarshipTemplateRegistry : IonServerComponent(true) {
 				WeaponSet(name = "lts", engagementRangeMin = 0.0, engagementRangeMax = 250.0),)
 		)
 	)
-
+	//START_PIRATE_T2
+	val RANKOR_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "RankorII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Rankor_II",
+		)
+	)
+	val MANKAR_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "MankarII",
+			type = StarshipType.AI_SCRAMBLER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Mankar_II",
+		)
+	)
+	val GROZA_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "GrozaII",
+			type = StarshipType.AI_SCRAMBLER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Groza_II",
+		)
+	)
+	val HIRO_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "HiroII",
+			type = StarshipType.AI_LIGHT_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Hiro_II",
+		)
+	)
+	val TEMPEST_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "TempestII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Tempest_II",
+		)
+	)
+	val VELASCO_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "VelascoII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Velasco_II",
+		)
+	)
+	val MANTIS_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "MantisII",
+			type = StarshipType.AI_ASSAULT_GUNSHIP,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Mantis_II",
+		)
+	)
+	// END_PIRATE_T2
 	// END_PIRATE
 	// START_EXPLORER
 
@@ -684,7 +734,7 @@ object StarshipTemplateRegistry : IonServerComponent(true) {
 	)
 	val VETERAN_II = registerTemplate(
 		StarshipTemplate(
-			schematicName = "Veteran_II",
+			schematicName = "VeteranII",
 			type = StarshipType.AI_ASSAULT_GUNSHIP,
 			miniMessageName = "<$PRIVATEER_LIGHT_TEAL>Veteran_II",
 			autoWeaponSets = mutableSetOf(
