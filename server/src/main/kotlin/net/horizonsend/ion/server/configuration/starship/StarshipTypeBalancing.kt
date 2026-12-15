@@ -1736,12 +1736,14 @@ data class NewStarshipBalancing(
 			sneakFlyAccelDistance = 3,
 			maxSneakFlyAccel = 2,
 			interdictionRange = 7500,
-			warmupTime = 45,
+			contactsRange = 8000,
+			warmupTime = 60,
 			jumpStrength = 6.0,
 			wellStrength = 6.0,
 			hyperspaceRangeMultiplier = 3.0,
 			cruiseSpeedMultiplier = 0.65,
-			shieldPowerMultiplier = 2.0,
+			maxCruiseSpeed = 8,
+			shieldPowerMultiplier = 1.65,
 			weaponOverrides = listOf(
 				QuadTurretBalancing(
 					fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 30000),

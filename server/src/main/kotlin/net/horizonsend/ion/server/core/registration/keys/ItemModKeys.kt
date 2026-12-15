@@ -22,6 +22,7 @@ object ItemModKeys : KeyRegistry<ItemModification>(RegistryKeys.ITEM_MODIFICATIO
 	val ENVIRONMENT = registerKey("ENVIRONMENT")
 	val NIGHT_VISION = registerKey("NIGHT_VISION")
 	val PRESSURE_FIELD = registerKey("PRESSURE_FIELD")
+	val STEALTH_MODULE = registerKey("STEALTH_MODULE")
 	val ROCKET_BOOSTING = registerKey("ROCKET_BOOSTING")
 	val SHOCK_ABSORBING = registerKey("SHOCK_ABSORBING")
 	val SPEED_BOOSTING = registerKey("SPEED_BOOSTING")

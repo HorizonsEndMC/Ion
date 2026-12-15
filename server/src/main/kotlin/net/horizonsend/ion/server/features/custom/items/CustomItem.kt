@@ -10,6 +10,7 @@ import net.horizonsend.ion.server.features.custom.items.component.CustomItemComp
 import net.horizonsend.ion.server.features.custom.items.component.CustomItemComponentManager
 import net.horizonsend.ion.server.features.custom.items.component.CustomItemComponentManager.ComponentTypeData
 import net.horizonsend.ion.server.features.custom.items.component.LoreManager
+import net.horizonsend.ion.server.features.custom.items.type.weapon.WeaponSlot
 import net.horizonsend.ion.server.features.custom.items.util.ItemFactory
 import net.horizonsend.ion.server.features.custom.items.util.serialization.SerializationManager
 import net.horizonsend.ion.server.miscellaneous.registrations.persistence.NamespacedKeys
@@ -24,6 +25,8 @@ open class CustomItem(
 	val displayName: Component,
 	baseItemFactory: ItemFactory,
 ) : ItemProvider, Keyed<CustomItem> {
+	open val weaponSlot: WeaponSlot? = null
+
 	protected val serializationManager: SerializationManager = SerializationManager()
 	open val customComponents: CustomItemComponentManager = CustomItemComponentManager(serializationManager)
 

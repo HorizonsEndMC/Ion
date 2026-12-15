@@ -52,6 +52,7 @@ import org.bukkit.Bukkit.getPluginManager
 import org.bukkit.Color
 import org.bukkit.Particle
 import org.bukkit.entity.Entity
+import org.bukkit.entity.ItemDisplay
 import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
 import org.bukkit.entity.TNTPrimed
@@ -344,6 +345,7 @@ object ActiveStarshipMechanics : IonServerComponent() {
 			is Projectile -> entity.shooter as? Entity
 			is TNTPrimed -> entity.source
 			is ExplosiveMinecart -> return
+			is ItemDisplay -> return // Breaching charges attribute their blast to the player who placed them.
 			else -> entity
 		} ?: return
 

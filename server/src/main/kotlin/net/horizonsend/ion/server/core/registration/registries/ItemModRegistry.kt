@@ -10,6 +10,7 @@ import net.horizonsend.ion.server.features.custom.items.type.tool.mods.ItemModif
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.EnvironmentMod
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.NightVisionMod
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.PressureFieldMod
+import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.StealthModuleMod
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.RocketBoostingMod
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.ShockAbsorbingMod
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.armor.SpeedBoostingMod
@@ -63,6 +64,7 @@ class ItemModRegistry() : Registry<ItemModification>(RegistryKeys.ITEM_MODIFICAT
 		register(ItemModKeys.ENVIRONMENT, EnvironmentMod)
 		register(ItemModKeys.NIGHT_VISION, NightVisionMod)
 		register(ItemModKeys.PRESSURE_FIELD, PressureFieldMod)
+		register(ItemModKeys.STEALTH_MODULE, StealthModuleMod)
 		register(ItemModKeys.ROCKET_BOOSTING, RocketBoostingMod)
 		register(ItemModKeys.SHOCK_ABSORBING, ShockAbsorbingMod)
 		register(ItemModKeys.SPEED_BOOSTING, SpeedBoostingMod)

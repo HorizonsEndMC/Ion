@@ -140,8 +140,6 @@ class TranslateMovement(
 					location,
 					PlayerTeleportEvent.TeleportCause.PLUGIN,
 					*TeleportFlag.Relative.entries.toTypedArray(),
-					TeleportFlag.EntityState.RETAIN_OPEN_INVENTORY,
-					TeleportFlag.EntityState.RETAIN_VEHICLE
 				)
 
 				return
@@ -166,9 +164,7 @@ class TranslateMovement(
         passenger.teleport(
             location,
             PlayerTeleportEvent.TeleportCause.PLUGIN,
-            *TeleportFlag.Relative.entries.toTypedArray(),
-            TeleportFlag.EntityState.RETAIN_OPEN_INVENTORY,
-			TeleportFlag.EntityState.RETAIN_VEHICLE
+            *TeleportFlag.Relative.entries.toTypedArray()
         )
 	}
 
