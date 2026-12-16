@@ -931,10 +931,11 @@ object DefaultWorldConfiguration {
 		"Horizon", WorldSettings(
 			aiDifficulty = WeightedIntegerAmount(
 				setOf(
-					Pair(0, 0.2),
-					Pair(1, 0.50),
+					Pair(0, 0.0),
+					Pair(1, 0.45),
 					Pair(2, 0.25),
-					Pair(3, 0.05),
+					Pair(3, 0.2),
+					Pair(4, 0.1),
 				)
 			),
 			flags = mutableSetOf(

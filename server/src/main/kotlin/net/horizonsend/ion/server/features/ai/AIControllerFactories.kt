@@ -105,6 +105,163 @@ object AIControllerFactories : IonServerComponent() {
 		build()
 	}
 
+	val heavystarfighter = registerFactory("HEAVYSTARFIGHTER") {
+		setCoreModuleBuilder { controller: AIController, difficulty, targetAI ->
+			val builder = AIControllerFactory.Builder.ModuleBuilder()
+
+			val difficultyManager = builder.addModule(DifficultyModule::class, DifficultyModule(controller, internalDifficulty = difficulty))
+
+			val targeting = builder.addModule(EnmityModule::class, EnmityModule(
+				controller,
+				difficultyManager,
+				targetAI
+			))
+
+			val aiming = builder.addModule(AimingModule::class, AimingModule(controller, difficultyManager))
+			builder.addModule(CombatModule::class, StarfighterCombatModule(controller, difficultyManager, aiming, targeting::findTarget))
+
+			val distance = builder.addModule(
+				DistancePositioningModule::class, DistancePositioningModule(
+					controller, difficultyManager, targeting::findTarget
+				) { aiSteeringConfig.starfighterDistanceConfiguration })
+
+			val steering = builder.addModule(
+				SteeringModule::class, StarfighterSteeringModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					distance::calcDistance,
+					configSupplier = { aiSteeringConfig.starfighterBasicSteeringConfiguration }
+				))
+
+			builder.addModule(
+				SteeringSolverModule::class, SteeringSolverModule(
+					controller,
+					steering,
+					difficultyManager,
+					targeting::findTarget,
+					SteeringSolverModule.MovementType.DC
+				)
+			)
+
+			builder.addModule(
+				PowerModeModule::class, PowerModeModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					steering,
+					configSupplier = { aiPowerModeConfig.starfighterPowerModeConfiguration }
+				)
+			)
+			builder
+		}
+		build()
+	}
+	val lightstarfighter = registerFactory("LIGHTSTARFIGHTER") {
+		setCoreModuleBuilder { controller: AIController, difficulty, targetAI ->
+			val builder = AIControllerFactory.Builder.ModuleBuilder()
+
+			val difficultyManager = builder.addModule(DifficultyModule::class, DifficultyModule(controller, internalDifficulty = difficulty))
+
+			val targeting = builder.addModule(EnmityModule::class, EnmityModule(
+				controller,
+				difficultyManager,
+				targetAI
+			))
+
+			val aiming = builder.addModule(AimingModule::class, AimingModule(controller, difficultyManager))
+			builder.addModule(CombatModule::class, StarfighterCombatModule(controller, difficultyManager, aiming, targeting::findTarget))
+
+			val distance = builder.addModule(
+				DistancePositioningModule::class, DistancePositioningModule(
+					controller, difficultyManager, targeting::findTarget
+				) { aiSteeringConfig.starfighterDistanceConfiguration })
+
+			val steering = builder.addModule(
+				SteeringModule::class, StarfighterSteeringModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					distance::calcDistance,
+					configSupplier = { aiSteeringConfig.starfighterBasicSteeringConfiguration }
+				))
+
+			builder.addModule(
+				SteeringSolverModule::class, SteeringSolverModule(
+					controller,
+					steering,
+					difficultyManager,
+					targeting::findTarget,
+					SteeringSolverModule.MovementType.DC
+				)
+			)
+
+			builder.addModule(
+				PowerModeModule::class, PowerModeModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					steering,
+					configSupplier = { aiPowerModeConfig.starfighterPowerModeConfiguration }
+				)
+			)
+			builder
+		}
+		build()
+	}
+	val scrambler = registerFactory("SCRAMBLER") {
+		setCoreModuleBuilder { controller: AIController, difficulty, targetAI ->
+			val builder = AIControllerFactory.Builder.ModuleBuilder()
+
+			val difficultyManager = builder.addModule(DifficultyModule::class, DifficultyModule(controller, internalDifficulty = difficulty))
+
+			val targeting = builder.addModule(EnmityModule::class, EnmityModule(
+				controller,
+				difficultyManager,
+				targetAI
+			))
+
+			val aiming = builder.addModule(AimingModule::class, AimingModule(controller, difficultyManager))
+			builder.addModule(CombatModule::class, StarfighterCombatModule(controller, difficultyManager, aiming, targeting::findTarget))
+
+			val distance = builder.addModule(
+				DistancePositioningModule::class, DistancePositioningModule(
+					controller, difficultyManager, targeting::findTarget
+				) { aiSteeringConfig.starfighterDistanceConfiguration })
+
+			val steering = builder.addModule(
+				SteeringModule::class, StarfighterSteeringModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					distance::calcDistance,
+					configSupplier = { aiSteeringConfig.starfighterBasicSteeringConfiguration }
+				))
+
+			builder.addModule(
+				SteeringSolverModule::class, SteeringSolverModule(
+					controller,
+					steering,
+					difficultyManager,
+					targeting::findTarget,
+					SteeringSolverModule.MovementType.DC
+				)
+			)
+
+			builder.addModule(
+				PowerModeModule::class, PowerModeModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					steering,
+					configSupplier = { aiPowerModeConfig.starfighterPowerModeConfiguration }
+				)
+			)
+			builder
+		}
+		build()
+	}
+
 	val gunship = registerFactory("GUNSHIP") {
 		setCoreModuleBuilder { controller, difficulty, targetAI ->
 			val builder = AIControllerFactory.Builder.ModuleBuilder()
@@ -168,6 +325,61 @@ object AIControllerFactories : IonServerComponent() {
 			}
 			 */
 
+			builder
+		}
+		build()
+	}
+
+	val assaultgunship = registerFactory("ASSAULTGUNSHIP") {
+		setCoreModuleBuilder { controller, difficulty, targetAI ->
+			val builder = AIControllerFactory.Builder.ModuleBuilder()
+
+			val difficultyManager = builder.addModule(DifficultyModule::class, DifficultyModule(controller, internalDifficulty = difficulty))
+
+			val targeting = builder.addModule(
+				EnmityModule::class, EnmityModule(
+					controller,
+					difficultyManager,
+					targetAI
+				)
+			)
+
+			val aiming = builder.addModule(AimingModule::class, AimingModule(controller, difficultyManager))
+			builder.addModule(CombatModule::class, StarfighterCombatModule(controller, difficultyManager, aiming, targeting::findTarget))
+
+			val distance = builder.addModule(
+				DistancePositioningModule::class, DistancePositioningModule(
+					controller, difficultyManager, targeting::findTarget,
+				) { aiSteeringConfig.gunshipDistanceConfiguration })
+
+			val steering = builder.addModule(
+				SteeringModule::class, GunshipSteeringModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					distance::calcDistance,
+					configSupplier = { aiSteeringConfig.gunshipBasicSteeringConfiguration }
+				))
+
+			builder.addModule(
+				SteeringSolverModule::class, SteeringSolverModule(
+					controller,
+					steering,
+					difficultyManager,
+					targeting::findTarget,
+					SteeringSolverModule.MovementType.DC
+				)
+			)
+
+			builder.addModule(
+				PowerModeModule::class, PowerModeModule(
+					controller,
+					difficultyManager,
+					targeting::findTarget,
+					steering,
+					configSupplier = { aiPowerModeConfig.gunshipPowerModeConfiguration }
+				)
+			)
 			builder
 		}
 		build()

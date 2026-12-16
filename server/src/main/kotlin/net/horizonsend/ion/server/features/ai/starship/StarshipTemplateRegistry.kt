@@ -22,6 +22,7 @@ import net.horizonsend.ion.common.utils.text.serialize
 import net.horizonsend.ion.server.configuration.ConfigurationFiles
 import net.horizonsend.ion.server.core.IonServerComponent
 import net.horizonsend.ion.server.features.ai.configuration.WeaponSet
+import net.horizonsend.ion.server.features.starship.StarshipType
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_BARGE
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_BATTLECRUISER
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_CORVETTE
@@ -35,6 +36,8 @@ import net.horizonsend.ion.server.features.starship.StarshipType.AI_LIGHT_FREIGH
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_MEDIUM_FREIGHTER
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_SHUTTLE
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_STARFIGHTER
+// import net.horizonsend.ion.server.features.starship.StarshipType.AI_SCRAMBLER
+// import net.horizonsend.ion.server.features.starship.StarshipType.AI_HEAVY_STARFIGHTER
 import net.horizonsend.ion.server.features.starship.StarshipType.AI_TRANSPORT
 import net.horizonsend.ion.server.features.starship.StarshipType.UNIDENTIFIEDSHIP
 import net.kyori.adventure.text.Component.text
@@ -437,7 +440,57 @@ object StarshipTemplateRegistry : IonServerComponent(true) {
 				WeaponSet(name = "lts", engagementRangeMin = 0.0, engagementRangeMax = 250.0),)
 		)
 	)
-
+	//START_PIRATE_T2
+	val RANKOR_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "RankorII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Rankor_II",
+		)
+	)
+	val MANKAR_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "MankarII",
+			type = StarshipType.AI_SCRAMBLER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Mankar_II",
+		)
+	)
+	val GROZA_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "GrozaII",
+			type = StarshipType.AI_SCRAMBLER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Groza_II",
+		)
+	)
+	val HIRO_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "HiroII",
+			type = StarshipType.AI_LIGHT_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Hiro_II",
+		)
+	)
+	val TEMPEST_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "TempestII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Tempest_II",
+		)
+	)
+	val VELASCO_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "VelascoII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Velasco_II",
+		)
+	)
+	val MANTIS_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "MantisII",
+			type = StarshipType.AI_ASSAULT_GUNSHIP,
+			miniMessageName = "<${PIRATE_SATURATED_RED.asHexString()}>Mantis_II",
+		)
+	)
+	// END_PIRATE_T2
 	// END_PIRATE
 	// START_EXPLORER
 
@@ -651,7 +704,52 @@ object StarshipTemplateRegistry : IonServerComponent(true) {
 			miniMessageName = "<$PRIVATEER_LIGHT_TEAL>Pioneer",
 		)
 	)
-
+	// START_PRIVATEER_T2
+	val GRYPHON_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "GryphonII",
+			type = StarshipType.AI_SCRAMBLER,
+			miniMessageName = "<$PRIVATEER_LIGHT_TEAL>Gryphon_II",
+		)
+	)
+	val STILETTO_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "StilettoII",
+			type = StarshipType.AI_ASSAULT_GUNSHIP,
+			miniMessageName= "<$PRIVATEER_LIGHT_TEAL>Stiletto_II",
+			autoWeaponSets = mutableSetOf(
+				WeaponSet(name = "emp", engagementRangeMin = 0.0, engagementRangeMax = 100.0),
+				WeaponSet(name = "htorp", engagementRangeMin = 100.0, engagementRangeMax = 300.0))
+		)
+	)
+	val TENETA_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "TenetaII",
+			type = StarshipType.AI_HEAVY_STARFIGHTER,
+			miniMessageName = "<$PRIVATEER_LIGHT_TEAL>Teneta_II",
+			autoWeaponSets = mutableSetOf(
+				WeaponSet(name = "emp", engagementRangeMin = 0.0, engagementRangeMax = 100.0),
+				WeaponSet(name = "htorp", engagementRangeMin = 100.0, engagementRangeMax = 300.0))
+		)
+	)
+	val VETERAN_II = registerTemplate(
+		StarshipTemplate(
+			schematicName = "VeteranII",
+			type = StarshipType.AI_ASSAULT_GUNSHIP,
+			miniMessageName = "<$PRIVATEER_LIGHT_TEAL>Veteran_II",
+			autoWeaponSets = mutableSetOf(
+				WeaponSet(name = "emp", engagementRangeMin = 0.0, engagementRangeMax = 100.0),
+				WeaponSet(name = "htorp", engagementRangeMin = 100.0, engagementRangeMax = 300.0))
+		)
+	)
+	val HOSPITALLER = registerTemplate(
+		StarshipTemplate(
+			schematicName = "HOSPITALLER",
+			type = AI_FRIGATE,
+			miniMessageName = "<$PRIVATEER_LIGHT_TEAL>Hospitaller",
+		)
+	)
+	// END_PRIVATEER_T2
 	// END_PRIVATEER
 	// START_MINING_GUILD
 
