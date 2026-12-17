@@ -23,6 +23,7 @@ import net.horizonsend.ion.server.features.starship.isFlyable
 import net.horizonsend.ion.server.features.starship.subsystem.misc.CryopodSubsystem
 import net.horizonsend.ion.server.features.world.IonWorld.Companion.ion
 import net.horizonsend.ion.server.listener.misc.ProtectionListener
+import net.horizonsend.ion.server.miscellaneous.registrations.persistence.NamespacedKeys
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.Vec3i
 import net.horizonsend.ion.server.miscellaneous.utils.coordinates.blockKey
@@ -37,6 +38,7 @@ import org.bukkit.World
 import org.bukkit.entity.Animals
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Item
+import org.bukkit.entity.ItemDisplay
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
 import org.litote.kmongo.setValue
@@ -169,6 +171,11 @@ abstract class StarshipMovement(val starship: ActiveStarship) : TranslationAcces
 				is Animals -> if (starship.isWithinHitbox(entity)) passengers.add(entity)
 
 				is Item -> if (starship.isWithinHitbox(entity) && !entity.itemStack.type.isShulkerBox) passengers.add(entity)
+
+				is ItemDisplay -> if (entity.persistentDataContainer.has(NamespacedKeys.BREACHING_CHARGE_DISPLAY)) {
+					val location = entity.location
+					if (starship.contains(location.blockX, location.blockY, location.blockZ)) passengers.add(entity)
+				}
 			}
 		}
 

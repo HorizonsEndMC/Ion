@@ -14,6 +14,8 @@ import net.horizonsend.ion.server.features.custom.items.type.armor.PowerArmorIte
 import net.horizonsend.ion.server.features.custom.items.type.food.FoodItem
 import net.horizonsend.ion.server.features.custom.items.type.throwables.ThrowableCustomItem
 import net.horizonsend.ion.server.features.custom.items.type.consumable.ConsumableItem
+import net.horizonsend.ion.server.features.custom.items.type.weapon.utility.UtilityDetonator
+import net.horizonsend.ion.server.features.custom.items.type.weapon.utility.UtilityItem
 import net.horizonsend.ion.server.features.custom.items.type.tool.Battery
 import net.horizonsend.ion.server.features.custom.items.type.tool.CratePlacer
 import net.horizonsend.ion.server.features.custom.items.type.tool.PowerChainsaw
@@ -31,10 +33,14 @@ object CustomItemKeys : KeyRegistry<CustomItem>(RegistryKeys.CUSTOM_ITEMS, Custo
 
 	val STANDARD_MAGAZINE = registerTypedKey<Magazine>("STANDARD_MAGAZINE")
 	val SPECIAL_MAGAZINE = registerTypedKey<Magazine>("SPECIAL_MAGAZINE")
+	val SMOKE_MAGAZINE = registerTypedKey<Magazine>("SMOKE_MAGAZINE")
+	val DETONATOR_MAGAZINE = registerTypedKey<Magazine>("DETONATOR_MAGAZINE")
+	val BREACHING_CHARGE_MAGAZINE = registerTypedKey<Magazine>("BREACHING_CHARGE_MAGAZINE")
 
 	val BLASTER_PISTOL = registerTypedKey<Blaster<Singleshot>>("BLASTER_PISTOL")
 	val BLASTER_REVOLVER = registerTypedKey<Blaster<Singleshot>>("BLASTER_REVOLVER")
 	val BLASTER_RIFLE = registerTypedKey<Blaster<Singleshot>>("BLASTER_RIFLE")
+	val BLASTER_CARBINE = registerTypedKey<Blaster<Singleshot>>("BLASTER_CARBINE")
 	val SUBMACHINE_BLASTER = registerTypedKey<Blaster<Singleshot>>("SUBMACHINE_BLASTER")
 	val BLASTER_SHOTGUN = registerTypedKey<Blaster<Multishot>>("BLASTER_SHOTGUN")
 	val BLASTER_SNIPER = registerTypedKey<Blaster<Singleshot>>("BLASTER_SNIPER")
@@ -45,6 +51,13 @@ object CustomItemKeys : KeyRegistry<CustomItem>(RegistryKeys.CUSTOM_ITEMS, Custo
 	val STRENGTH_STIM = registerTypedKey<ConsumableItem>("STRENGTH_STIM")
 	val RESISTANCE_STIM = registerTypedKey<ConsumableItem>("RESISTANCE_STIM")
 
+	val LAUNCHER_SMOKE = registerTypedKey<UtilityItem>("LAUNCHER_SMOKE")
+	val LAUNCHER_DETONATOR = registerTypedKey<UtilityItem>("LAUNCHER_DETONATOR")
+
+	val REMOTE_DETONATOR = registerTypedKey<UtilityDetonator>("REMOTE_DETONATOR")
+	val BREACHING_CHARGE = registerTypedKey<CustomItem>("BREACHING_CHARGE")
+	val LOADED_BREACHING_CHARGE = registerTypedKey<CustomItem>("LOADED_BREACHING_CHARGE")
+
 	val GUN_BARREL = registerKey("GUN_BARREL")
 	val CIRCUITRY = registerKey("CIRCUITRY")
 	val DATA_CHIP = registerKey("DATA_CHIP")
@@ -52,10 +65,12 @@ object CustomItemKeys : KeyRegistry<CustomItem>(RegistryKeys.CUSTOM_ITEMS, Custo
 
 	val PISTOL_RECEIVER = registerKey("PISTOL_RECEIVER")
 	val RIFLE_RECEIVER = registerKey("RIFLE_RECEIVER")
+	val CARBINE_RECEIVER = registerKey("CARBINE_RECEIVER")
 	val SMB_RECEIVER = registerKey("SMB_RECEIVER")
 	val SNIPER_RECEIVER = registerKey("SNIPER_RECEIVER")
 	val SHOTGUN_RECEIVER = registerKey("SHOTGUN_RECEIVER")
 	val CANNON_RECEIVER = registerKey("CANNON_RECEIVER")
+	val LAUNCHER_RECEIVER = registerKey("LAUNCHER_RECEIVER")
 
 	val ALUMINUM_INGOT = registerKey("ALUMINUM_INGOT")
 	val RAW_ALUMINUM = registerKey("RAW_ALUMINUM")
@@ -229,10 +244,10 @@ object CustomItemKeys : KeyRegistry<CustomItem>(RegistryKeys.CUSTOM_ITEMS, Custo
 	val ARMOR_MODIFICATION_ENVIRONMENT = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_ENVIRONMENT")
 	val ARMOR_MODIFICATION_NIGHT_VISION = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_NIGHT_VISION")
 	val ARMOR_MODIFICATION_PRESSURE_FIELD = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_PRESSURE_FIELD")
+	val ARMOR_MODIFICATION_STEALTH_MODULE = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_STEALTH_MODULE")
 	val ARMOR_MODIFICATION_ROCKET_BOOSTING = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_ROCKET_BOOSTING")
 	val ARMOR_MODIFICATION_SHOCK_ABSORBING = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_SHOCK_ABSORBING")
 	val ARMOR_MODIFICATION_SPEED_BOOSTING = registerTypedKey<ModificationItem>("ARMOR_MODIFICATION_SPEED_BOOSTING")
-
 	val TOOL_MODIFICATION_RANGE_1 = registerTypedKey<ModificationItem>("TOOL_MODIFICATION_RANGE_1")
 	val TOOL_MODIFICATION_RANGE_2 = registerTypedKey<ModificationItem>("TOOL_MODIFICATION_RANGE_2")
 	val TOOL_MODIFICATION_VEIN_MINER_25 = registerTypedKey<ModificationItem>("TOOL_MODIFICATION_VEIN_MINER_25")

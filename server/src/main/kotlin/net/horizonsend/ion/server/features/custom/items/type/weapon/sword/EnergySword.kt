@@ -14,6 +14,7 @@ import net.horizonsend.ion.server.features.custom.items.component.Listener.Compa
 import net.horizonsend.ion.server.features.custom.items.component.Listener.Companion.damagedHoldingListener
 import net.horizonsend.ion.server.features.custom.items.component.Listener.Companion.leftClickListener
 import net.horizonsend.ion.server.features.custom.items.component.Listener.Companion.prepareCraftListener
+import net.horizonsend.ion.server.features.custom.items.type.weapon.WeaponSlot
 import net.horizonsend.ion.server.features.custom.items.util.ItemFactory
 import net.horizonsend.ion.server.miscellaneous.registrations.persistence.NamespacedKeys
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
@@ -44,6 +45,8 @@ class EnergySword(key: IonRegistryKey<CustomItem, out CustomItem>, type: String,
 		)
 		.build()
 ) {
+	override val weaponSlot = WeaponSlot.MELEE
+
 	val balancing get() = ConfigurationFiles.pvpBalancing.get().meleeWeapons.energySwordBalancing
 
 	override val customComponents: CustomItemComponentManager = CustomItemComponentManager(serializationManager).apply {

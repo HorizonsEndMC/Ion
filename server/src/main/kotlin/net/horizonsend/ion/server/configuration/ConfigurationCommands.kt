@@ -36,6 +36,7 @@ object ConfigurationCommands : SLCommand() {
 	private val blasterTypes = PVPBalancingConfiguration.EnergyWeapons::class.memberProperties
 	private val meleeTypes = PVPBalancingConfiguration.MeleeWeapons::class.memberProperties
 	private val armorTypes = PVPBalancingConfiguration.Armor::class.memberProperties
+	private val utilityTypes = PVPBalancingConfiguration.UtilityDeployers::class.memberProperties
 
 	override fun onEnable(manager: PaperCommandManager) {
 		manager.commandCompletions.registerCompletion("starshipTypes") {
@@ -72,6 +73,10 @@ object ConfigurationCommands : SLCommand() {
 
 		manager.commandCompletions.registerCompletion("armorTypes") {
 			armorTypes.map { it.name }
+		}
+
+		manager.commandCompletions.registerCompletion("utilityTypes") {
+			utilityTypes.map { it.name }
 		}
 	}
 
@@ -194,6 +199,31 @@ object ConfigurationCommands : SLCommand() {
 			sender,
 			armorTypes,
 			ConfigurationFiles.pvpBalancing.get().armour,
+			weaponName,
+			fieldName,
+			value
+		)
+	}
+
+	@Subcommand("config get utilityDeployers")
+	@CommandCompletion("@utilityTypes property value")
+	fun getUtilityProperties(sender: CommandSender, weaponName: String, fieldName: String) = asyncCommand(sender) {
+		getConfigProperty(
+			sender,
+			utilityTypes,
+			ConfigurationFiles.pvpBalancing.get().utilityDeployers,
+			weaponName,
+			fieldName
+		)
+	}
+
+	@Subcommand("config set utilityDeployers")
+	@CommandCompletion("@utilityTypes property value")
+	fun setUtilityProperties(sender: CommandSender, weaponName: String, fieldName: String, value: String) = asyncCommand(sender) {
+		setConfigProperty(
+			sender,
+			utilityTypes,
+			ConfigurationFiles.pvpBalancing.get().utilityDeployers,
 			weaponName,
 			fieldName,
 			value

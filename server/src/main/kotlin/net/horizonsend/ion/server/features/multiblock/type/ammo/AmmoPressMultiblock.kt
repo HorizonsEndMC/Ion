@@ -27,7 +27,6 @@ import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.block.BlockFace
 import org.bukkit.block.Sign
-import org.bukkit.inventory.ItemStack
 import java.lang.Integer.min
 
 abstract class AmmoPressMultiblock : Multiblock(), EntityMultiblock<AmmoPressMultiblock.AmmoPressMultiblockEntity>, DisplayNameMultilblock {
@@ -199,19 +198,20 @@ abstract class AmmoPressMultiblock : Multiblock(), EntityMultiblock<AmmoPressMul
 
 			// refill item check
 			val ammoInventory = getInventory(0, 0, 6) ?: return
-			val typeRefill = ammoRefillAttribute.type
-			if (!ammoInventory.containsAtLeast(ItemStack(typeRefill), 1)) {
+			val refillSlot = ammoInventory.storageContents.indexOfFirst { it != null && ammoRefillAttribute.matches(it) }
+			if (refillSlot == -1) {
 				sleepWithStatus(text("Insufficient Materials"), 20)
 				return
 			}
 
+			val refillItem = ammoInventory.getItem(refillSlot) ?: return
 			val ammoToSet = min(
 				ammoComponent.balancingSupplier.get().capacity - ammoComponent.getAmmo(fuel),
 				ammoComponent.balancingSupplier.get().ammoPerRefill
 			)
 
 			ammoComponent.setAmmo(fuel, fuelCustomItem, ammoComponent.getAmmo(fuel) + ammoToSet)
-			ammoInventory.removeItemAnySlot(ItemStack(typeRefill))
+			ammoInventory.setItem(refillSlot, refillItem.subtract())
 			powerStorage.removePower(250)
 
 			sleepWithStatus(text("Working...", NamedTextColor.GREEN), 200)

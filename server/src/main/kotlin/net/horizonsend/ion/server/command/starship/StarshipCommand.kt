@@ -236,18 +236,17 @@ object StarshipCommand : net.horizonsend.ion.server.command.SLCommand() {
 	@Subcommand("jumps")
 	fun getRemainingJumps(sender: Player) {
 		val starship = getStarshipPiloting(sender)
-		val amounts = mutableListOf<Int>()
 
 		starship.hyperdrives.forEach { hyperdrive ->
-			val inventory = hyperdrive.getFuelInventories().forEach { inventory ->
-				val total = inventory.inventory.asSequence()
-					.filterNotNull()
-					.filter { it.customItem?.key == CHETHERITE }
-					.sumOf { it.amount }
-				amounts.add(total)
-			}
-			val minAmmount = amounts.minOrNull() ?: 0
-			val maxjumps = minAmmount.div(Hyperspace.getHyperMatterAmount(starship))
+			// each fuel inventory must hold its own chetherite, so the scarcest one decides
+			val minAmount = hyperdrive.getFuelInventories()
+				.map { inventory ->
+					inventory.inventory.asSequence()
+						.filterNotNull()
+						.filter { it.customItem?.key == CHETHERITE }
+						.sumOf { it.amount }
+				}.minOrNull() ?: 0
+			val maxjumps = minAmount.div(hyperdrive.chetheritePerInventory)
 			sender.sendRichMessage("<gray>You have enough <light_purple><b>Chetherite</b></light_purple> <reset> <gray>for (<white>$maxjumps<gray>) jumps")
 		}
 	}

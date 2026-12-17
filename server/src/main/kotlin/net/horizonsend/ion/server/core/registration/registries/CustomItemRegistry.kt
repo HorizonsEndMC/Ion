@@ -39,8 +39,12 @@ import net.horizonsend.ion.server.features.custom.items.type.tool.PowerChainsaw
 import net.horizonsend.ion.server.features.custom.items.type.tool.PowerDrill
 import net.horizonsend.ion.server.features.custom.items.type.tool.PowerHoe
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.ModificationItem
+import net.horizonsend.ion.server.features.custom.items.type.weapon.utility.UtilityDetonator
+import net.horizonsend.ion.server.features.custom.items.type.weapon.utility.UtilityItem
+import net.horizonsend.ion.server.features.custom.items.type.weapon.WeaponSlot
 import net.horizonsend.ion.server.features.custom.items.type.weapon.blaster.Blaster
 import net.horizonsend.ion.server.features.custom.items.type.weapon.blaster.Magazine
+import net.horizonsend.ion.server.features.custom.items.type.weapon.blaster.SniperBlaster
 import net.horizonsend.ion.server.features.custom.items.type.weapon.sword.EnergySword
 import net.horizonsend.ion.server.features.custom.items.util.ItemFactory
 import net.horizonsend.ion.server.miscellaneous.registrations.persistence.NamespacedKeys
@@ -73,10 +77,11 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 		registerGasCanisters()
 		registerTools()
 		registerModificationItems()
-		registerEnergySwords()
+		registerMeleeWeapons()
 		registerPlanetIcons()
 		registerFood()
 		registerCombatStims()
+		registerUtilityDeployers()
 		//registerNationBuffs()
 
 		unStackable(CustomItemKeys.DEBUG_LINE, displayName = Component.text("DEBUG_LINE"), model = "debug/debug_line")
@@ -130,7 +135,7 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				return mutableListOf(Component.text("Spooky", NamedTextColor.LIGHT_PURPLE))
 			}
 			override fun constructThrownRunnable(item: Item, maxTicks: Int, damageSource: Entity?): ThrownCustomItem =
-				ThrownDetonator(item, maxTicks, damageSource, ConfigurationFiles.pvpBalancing().throwables::detonator)
+				ThrownDetonator(item, maxTicks, damageSource, ConfigurationFiles.pvpBalancing().throwables::detonator, damagesTerrain = true)
 		})
 	}
 
@@ -154,11 +159,39 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 		)
 
 		register(
+			CustomItemKeys.SMOKE_MAGAZINE, Magazine(
+				key = CustomItemKeys.SMOKE_MAGAZINE,
+				displayName = Component.text("Smoke Grenade Magazine").decoration(TextDecoration.ITALIC, false),
+				itemFactory = ItemFactory.Preset.unStackableCustomItem("weapon/blaster/smoke_magazine"),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::smokeGrenadeMagazine
+			)
+		)
+
+		register(
+			CustomItemKeys.DETONATOR_MAGAZINE, Magazine(
+				key = CustomItemKeys.DETONATOR_MAGAZINE,
+				displayName = Component.text("Detonator Magazine").decoration(TextDecoration.ITALIC, false),
+				itemFactory = ItemFactory.Preset.unStackableCustomItem("weapon/blaster/detonator_magazine"),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::detonatorMagazine
+			)
+		)
+
+		register(
+			CustomItemKeys.BREACHING_CHARGE_MAGAZINE, Magazine(
+				key = CustomItemKeys.BREACHING_CHARGE_MAGAZINE,
+				displayName = Component.text("Breaching Charge Magazine").decoration(TextDecoration.ITALIC, false),
+				itemFactory = ItemFactory.Preset.unStackableCustomItem("weapon/blaster/breaching_charge_magazine"),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::breachingChargeMagazine,
+			)
+		)
+
+		register(
 			CustomItemKeys.BLASTER_PISTOL, Blaster(
 				key = CustomItemKeys.BLASTER_PISTOL,
 				displayName = Component.text("Blaster Pistol", NamedTextColor.RED, TextDecoration.BOLD),
 				itemFactory = ItemFactory.Preset.builder().setMaterial(Material.DIAMOND_HOE).setCustomModel("weapon/blaster/pistol").build(),
-				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::pistol
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::pistol,
+				weaponSlot = WeaponSlot.SECONDARY,
 			)
 		)
 		register(
@@ -166,7 +199,8 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				key = CustomItemKeys.BLASTER_REVOLVER,
 				displayName = Component.text("Blaster Revolver", NamedTextColor.RED, TextDecoration.BOLD),
 				itemFactory = ItemFactory.Preset.builder().setMaterial(Material.GOLDEN_HOE).setCustomModel("weapon/blaster/revolver").build(),
-				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::revolver
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::revolver,
+				weaponSlot = WeaponSlot.SECONDARY,
 			)
 		)
 
@@ -176,20 +210,33 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				key = CustomItemKeys.BLASTER_RIFLE,
 				displayName = Component.text("Blaster Rifle", NamedTextColor.RED, TextDecoration.BOLD),
 				itemFactory = ItemFactory.Preset.builder().setMaterial(Material.IRON_HOE).setCustomModel("weapon/blaster/rifle").build(),
-				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::rifle
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::rifle,
+				weaponSlot = WeaponSlot.PRIMARY,
 			)
 		)
+
+		register(
+			CustomItemKeys.BLASTER_CARBINE, Blaster(
+				key = CustomItemKeys.BLASTER_CARBINE,
+				displayName = Component.text("Blaster Carbine", NamedTextColor.RED, TextDecoration.BOLD),
+				itemFactory = ItemFactory.Preset.builder().setMaterial(Material.IRON_HOE).setCustomModel("weapon/blaster/blaster_carbine").build(),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::carbine,
+				weaponSlot = WeaponSlot.PRIMARY,
+			)
+		)
+
 
 		register(
 			CustomItemKeys.SUBMACHINE_BLASTER, object : Blaster<PVPBalancingConfiguration.EnergyWeapons.Singleshot>(
 				key = CustomItemKeys.SUBMACHINE_BLASTER,
 				itemFactory = ItemFactory.Preset.builder().setMaterial(Material.IRON_HOE).setCustomModel("weapon/blaster/submachine_blaster").build(),
 				displayName = Component.text("Submachine Blaster", NamedTextColor.RED, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false),
-				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::submachineBlaster
+				balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::submachineBlaster,
+				weaponSlot = WeaponSlot.PRIMARY,
 			) {
 				// Allows fire above 300 rpm
 				override fun fire(shooter: LivingEntity, blasterItem: ItemStack) {
-					val repeatCount = if (balancing.timeBetweenShots >= 4) 1 else (4.0 / balancing.timeBetweenShots).roundToInt()
+					val repeatCount = (4.0 / balancing.timeBetweenShots).roundToInt()
 					val division = 4.0 / balancing.timeBetweenShots
 
 					for (count in 0 until repeatCount) {
@@ -197,13 +244,15 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 						if (delay > 0) Tasks.syncDelay(delay) { super.fire(shooter, blasterItem) } else super.fire(shooter, blasterItem)
 					}
 				}
+
 			})
 
 		register(CustomItemKeys.BLASTER_SHOTGUN, object : Blaster<PVPBalancingConfiguration.EnergyWeapons.Multishot>(
 			key = CustomItemKeys.BLASTER_SHOTGUN,
 			displayName = Component.text("Blaster Shotgun", NamedTextColor.RED, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false),
 			itemFactory = ItemFactory.Preset.builder().setMaterial(Material.GOLDEN_HOE).setCustomModel("weapon/blaster/shotgun").build(),
-			balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::shotgun
+			balancingSupplier = ConfigurationFiles.pvpBalancing().energyWeapons::shotgun,
+			weaponSlot = WeaponSlot.TERTIARY,
 		) {
 			override fun fireProjectiles(livingEntity: LivingEntity) {
 				repeat(balancing.shotCount) { super.fireProjectiles(livingEntity) }
@@ -211,7 +260,7 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 		})
 
 		register(
-			CustomItemKeys.BLASTER_SNIPER, Blaster(
+			CustomItemKeys.BLASTER_SNIPER, SniperBlaster(
 				key = CustomItemKeys.BLASTER_SNIPER,
 				displayName = Component.text("Blaster Sniper", NamedTextColor.RED, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false),
 				itemFactory = ItemFactory.Preset.builder().setMaterial(Material.GOLDEN_HOE).setCustomModel("weapon/blaster/sniper").build(),
@@ -235,10 +284,12 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 
 		simple(CustomItemKeys.PISTOL_RECEIVER, Component.text("Pistol Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/pistol_receiver"))
 		simple(CustomItemKeys.RIFLE_RECEIVER, Component.text("Rifle Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/rifle_receiver"))
+		simple(CustomItemKeys.CARBINE_RECEIVER, Component.text("Carbine Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/carbine_receiver"))
 		simple(CustomItemKeys.SMB_RECEIVER, Component.text("SMB Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/smb_receiver"))
 		simple(CustomItemKeys.SNIPER_RECEIVER, Component.text("Sniper Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/sniper_receiver"))
 		simple(CustomItemKeys.SHOTGUN_RECEIVER, Component.text("Shotgun Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/shotgun_receiver"))
 		simple(CustomItemKeys.CANNON_RECEIVER, Component.text("Cannon Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/cannon_receiver"))
+		simple(CustomItemKeys.LAUNCHER_RECEIVER, Component.text("Launcher Receiver"), ItemFactory.Preset.unStackableCustomItem("industry/launcher_receiver"))
 	}
 
 	// Minerals start
@@ -363,6 +414,9 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 		stackable(key = CustomItemKeys.LOADED_SIEGE_SHELL, model = "industry/loaded_siege_shell", displayName = Component.text("Siege Shell"))
 		stackable(key = CustomItemKeys.UNLOADED_STELLAR_PRISM, model = "industry/unloaded_stellar_prism", displayName = Component.text("Uncharged Stellar Prism"))
 		stackable(key = CustomItemKeys.LOADED_STELLAR_PRISM, model = "industry/loaded_stellar_prism", displayName = Component.text("Stellar Prism"))
+
+		stackable(CustomItemKeys.BREACHING_CHARGE, model = "industry/breaching_charge", displayName = Component.text("Unloaded Breaching Charge"))
+		stackable(CustomItemKeys.LOADED_BREACHING_CHARGE, model = "industry/breaching_charge", displayName = Component.text("Loaded Breaching Charge"))
 
 		stackable(key = CustomItemKeys.ARSENAL_MISSILE, model = "projectile/arsenal_missile", displayName = Component.text("Arsenal Missile"))
 		stackable(key = CustomItemKeys.EMP_MISSILE, model = "projectile/emp_missile", displayName = Component.text("EMP Missile"))
@@ -631,7 +685,7 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 		)
 	}
 
-	private fun registerEnergySwords() {
+	private fun registerMeleeWeapons() {
 		register(CustomItemKeys.ENERGY_SWORD_BLUE, EnergySword(CustomItemKeys.ENERGY_SWORD_BLUE, "BLUE", NamedTextColor.BLUE))
 		register(CustomItemKeys.ENERGY_SWORD_RED, EnergySword(CustomItemKeys.ENERGY_SWORD_RED, "RED", NamedTextColor.RED))
 		register(CustomItemKeys.ENERGY_SWORD_YELLOW, EnergySword(CustomItemKeys.ENERGY_SWORD_YELLOW, "YELLOW", NamedTextColor.YELLOW))
@@ -669,6 +723,16 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				"power_armor/module/pressure_field",
 				ofChildren(Component.text("Pressure Field", NamedTextColor.GRAY), Component.text(" Module", NamedTextColor.GOLD)),
 				Component.text("Allows the user to breathe in space.")
+			)
+		)
+		register(
+			CustomItemKeys.ARMOR_MODIFICATION_STEALTH_MODULE,
+			ModificationItem(
+				CustomItemKeys.ARMOR_MODIFICATION_STEALTH_MODULE,
+				ItemModKeys.STEALTH_MODULE,
+				"power_armor/module/stealth_module",
+				ofChildren(Component.text("Stealth", NamedTextColor.GRAY), Component.text(" Module", NamedTextColor.GOLD)),
+				Component.text("Hides the user's signature.")
 			)
 		)
 		register(
@@ -898,6 +962,7 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				consumeCooldown = 10,
 				lore = Component.text("A stim created to provide relief to injuries sustained.", NamedTextColor.RED, ITALIC).wrap(200),
 				balancingSupplier = ConfigurationFiles.pvpBalancing().consumables::healthStim,
+				weaponSlot = WeaponSlot.STIM,
 			)
 		)
 		register(
@@ -910,6 +975,7 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				consumeCooldown = 10,
 				lore = Component.text("A stim created to provide a attack buff.", NamedTextColor.RED, ITALIC).wrap(200),
 				balancingSupplier = ConfigurationFiles.pvpBalancing().consumables::strengthStim,
+				weaponSlot = WeaponSlot.STIM,
 			)
 		)
 		register(
@@ -922,6 +988,34 @@ class CustomItemRegistry : Registry<CustomItem>(RegistryKeys.CUSTOM_ITEMS) {
 				consumeCooldown = 10,
 				lore = Component.text("A stim created to provide a resistance buff.", NamedTextColor.DARK_AQUA, ITALIC).wrap(200),
 				balancingSupplier = ConfigurationFiles.pvpBalancing().consumables::resistanceStim,
+				weaponSlot = WeaponSlot.STIM,
+			)
+		)
+	}
+	private fun registerUtilityDeployers() {
+		register(
+			CustomItemKeys.LAUNCHER_SMOKE, UtilityItem(
+				key = CustomItemKeys.LAUNCHER_SMOKE,
+				displayName = Component.text("Smoke Grenade Launcher", NamedTextColor.WHITE),
+				itemFactory = ItemFactory.builder().setMaterial(Material.NETHERITE_HOE).setCustomModel("weapon/blaster/launcher").build(),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().utilityDeployers::smokeLauncher,
+			)
+		)
+		register(
+			CustomItemKeys.LAUNCHER_DETONATOR, UtilityItem(
+				key = CustomItemKeys.LAUNCHER_DETONATOR,
+				displayName = Component.text("Detonator Grenade Launcher", NamedTextColor.WHITE),
+				itemFactory = ItemFactory.builder().setMaterial(Material.NETHERITE_HOE).setCustomModel("weapon/blaster/launcher").build(),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().utilityDeployers::detonatorLauncher,
+			)
+		)
+		register(
+			CustomItemKeys.REMOTE_DETONATOR, UtilityDetonator(
+				key = CustomItemKeys.REMOTE_DETONATOR,
+				displayName = Component.text("Remote Detonator", NamedTextColor.WHITE),
+				itemFactory = ItemFactory.builder().setMaterial(Material.IRON_HOE)
+					.setCustomModel("weapon/blaster/remote_detonator").build(),
+				balancingSupplier = ConfigurationFiles.pvpBalancing().utilityDeployers::breachingChargeDetonator,
 			)
 		)
 	}
