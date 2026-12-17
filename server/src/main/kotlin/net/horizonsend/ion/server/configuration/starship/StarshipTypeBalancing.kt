@@ -1744,7 +1744,8 @@ data class NewStarshipBalancing(
 			wellStrength = 6.0,
 			hyperspaceRangeMultiplier = 3.0,
 			cruiseSpeedMultiplier = 0.65,
-			shieldPowerMultiplier = 2.0,
+			maxCruiseSpeed = 8,
+			shieldPowerMultiplier = 1.65,
 			weaponOverrides = listOf(
 				QuadTurretBalancing(
 					fireRestrictions = FireRestrictions(canFire = true, minBlockCount = 30000),

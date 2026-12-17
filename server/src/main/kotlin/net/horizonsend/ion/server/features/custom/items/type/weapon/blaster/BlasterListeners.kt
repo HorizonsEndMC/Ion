@@ -1,5 +1,9 @@
 package net.horizonsend.ion.server.features.custom.items.type.weapon.blaster
 
+import com.destroystokyo.paper.event.server.ServerTickEndEvent
+import net.horizonsend.ion.server.IonServer
+import net.horizonsend.ion.server.configuration.ConfigurationFiles
+
 import net.horizonsend.ion.common.database.schema.nations.Nation
 import net.horizonsend.ion.server.core.registration.registries.CustomItemRegistry.Companion.customItem
 import net.horizonsend.ion.server.features.cache.PlayerCache
@@ -10,6 +14,7 @@ import net.horizonsend.ion.server.listener.SLEventListener
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.minimessage.MiniMessage
+import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.block.Action
@@ -17,6 +22,8 @@ import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.inventory.PrepareItemCraftEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemHeldEvent
+import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.server.PluginDisableEvent
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import kotlin.math.roundToInt
@@ -24,12 +31,29 @@ import kotlin.math.roundToInt
 class BlasterListeners : SLEventListener() {
 
 	@EventHandler
+	fun onCombatTick(event: ServerTickEndEvent) {
+		Bukkit.getOnlinePlayers().forEach { SniperBlaster.updateMovement(it) }
+	}
+
+	@EventHandler
+	fun onQuit(event: PlayerQuitEvent) {
+		SniperBlaster.clearMovementSlowdown(event.player)
+	}
+
+	@EventHandler
+	fun onPluginDisable(event: PluginDisableEvent) {
+		if (event.plugin == IonServer) Bukkit.getOnlinePlayers().forEach { SniperBlaster.clearMovementSlowdown(it) }
+	}
+
+	@EventHandler
 	fun onPlayerItemHoldEvent(event: PlayerItemHeldEvent) {
 		val itemStack = event.player.inventory.getItem(event.newSlot) ?: return
 		val customItem = itemStack.customItem as? Blaster<*> ?: return
 
-		// adding a potion effect because it takes ages for that attack cooldown to come up
-		event.player.addPotionEffect(PotionEffect(PotionEffectType.HASTE, 20, 5, false, false, false))
+		val handling = ConfigurationFiles.pvpBalancing().energyWeapons.handling
+		if (handling.readyHasteTicks > 0) {
+			event.player.addPotionEffect(PotionEffect(PotionEffectType.HASTE, handling.readyHasteTicks, handling.readyHasteAmplifier, false, false, false))
+		}
 
 		val ammunition = customItem.ammoComponent.getAmmo(itemStack)
 

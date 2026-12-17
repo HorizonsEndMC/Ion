@@ -24,18 +24,20 @@ class ThrownSmokeGrenade(
 		if (isExploding) return
 		isExploding = true
 
-		item.remove()
+		val cloud = ConfigurationFiles.pvpBalancing().throwables.smokeCloud
+		val smokeLocation = location.add(0.0, cloud.heightOffset, 0.0)
+		cancel()
 
 		world.spawnParticle(
 			Particle.CAMPFIRE_SIGNAL_SMOKE,
-			location.x,
-			location.y + 1.0,
-			location.z,
-			1000,
-			2.0,
-			1.0,
-			2.0,
-			0.0,
+			smokeLocation,
+			cloud.particleCount,
+			cloud.horizontalSpread,
+			cloud.verticalSpread,
+			cloud.horizontalSpread,
+			cloud.particleSpeed,
+			null,
+			true,
 		)
 	}
 }

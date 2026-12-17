@@ -1,6 +1,7 @@
 package net.horizonsend.ion.server.features.custom.items.type.throwables.thrown
 
 import net.horizonsend.ion.server.IonServer
+import net.horizonsend.ion.server.configuration.ConfigurationFiles
 import net.horizonsend.ion.server.configuration.PVPBalancingConfiguration.Throwables.ThrowableBalancing
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.DETONATOR
 import net.horizonsend.ion.server.features.custom.items.type.throwables.ThrownCustomItem
@@ -8,6 +9,7 @@ import net.horizonsend.ion.server.features.starship.damager.addToDamagers
 import net.horizonsend.ion.server.features.starship.damager.damager
 import net.horizonsend.ion.server.features.world.IonWorld.Companion.hasFlag
 import net.horizonsend.ion.server.features.world.WorldFlag
+import net.horizonsend.ion.server.listener.misc.ProtectionListener
 import net.horizonsend.ion.server.miscellaneous.utils.Tasks
 import net.horizonsend.ion.server.miscellaneous.utils.regeneratingBlockChange
 import org.bukkit.Material
@@ -23,8 +25,10 @@ class ThrownDetonator(
 	item: Item,
 	maxTicks: Int,
 	damageSource: Entity?,
-	balancingSupplier: Supplier<ThrowableBalancing>
+	balancingSupplier: Supplier<ThrowableBalancing>,
+	private val damagesTerrain: Boolean = false,
 ) : ThrownCustomItem(item, maxTicks, damageSource, balancingSupplier) {
+	private val effects get() = ConfigurationFiles.pvpBalancing().throwables.detonatorEffects
 	var isExploding = false
 
 	override fun onImpact(hitBlock: Block) {
@@ -43,7 +47,7 @@ class ThrownDetonator(
 			if (hasImpacted || ticks >= maxOf(ticks, maxTicks - 10)) world.playSound(location, Sound.BLOCK_NOTE_BLOCK_BELL, 10f, 1.0f)
 			explosionTicks++
 
-			if (explosionTicks < 20) return@bukkitRunnable
+			if (explosionTicks < effects.fuseTicks) return@bukkitRunnable
 
 			doExplosion()
 			this.cancel()
@@ -54,8 +58,32 @@ class ThrownDetonator(
 		val location = location
 		item.remove()
 
+		val block = location.block
+		if (damagesTerrain) {
+			if (!damageTerrain(block)) return
+		} else {
+			if (ProtectionListener.isProtectedCity(location) && !world.hasFlag(WorldFlag.ARENA)) return
+			world.createExplosion(location, effects.explosionPower, false, false, item)
+			world.playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 10f, 0.5f)
+		}
+
+		damageSource?.damager()?.let {
+			addToDamagers(
+				world,
+				block,
+				it
+			) { starship ->
+				starship.lastWeaponName = DETONATOR.getValue().displayName
+			}
+		}
+
+		world.getNearbyEntities(location, balancing.damageRadius, balancing.damageRadius, balancing.damageRadius)
+			.map { it as? Damageable }
+			.forEach { it?.damage(balancing.damage / it.location.distance(location), damageSource) }
+	}
+
+	private fun damageTerrain(block: Block): Boolean {
 		val blocks = mutableListOf<Block>()
-		val block = item.location.block
 
 		for (x in -2..2) {
 			for (y in -2..2) {
@@ -74,22 +102,9 @@ class ThrownDetonator(
 		val event = regeneratingBlockChange(item, block, blocks, 0.123f, true)
 		val called = event.callEvent()
 
-		if (!called && !world.hasFlag(WorldFlag.ARENA)) return
+		if (!called && !world.hasFlag(WorldFlag.ARENA)) return false
 
 		blocks.forEach { it.setType(Material.AIR, false) }
-
-		damageSource?.damager()?.let {
-			addToDamagers(
-				world,
-				block,
-				it
-			) { starship ->
-				starship.lastWeaponName = DETONATOR.getValue().displayName
-			}
-		}
-
-		world.getNearbyEntities(location, balancing.damageRadius, balancing.damageRadius, balancing.damageRadius)
-			.map { it as? Damageable }
-			.forEach { it?.damage(balancing.damage / it.location.distance(location), damageSource) }
+		return true
 	}
 }

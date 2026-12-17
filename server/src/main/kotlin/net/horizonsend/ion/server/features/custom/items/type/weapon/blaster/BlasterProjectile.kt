@@ -55,6 +55,11 @@ class RayTracedParticleProjectile(
 	private val nearMissPlayers: MutableList<Player?> = mutableListOf(shooter as? Player)
 
 	fun fire() {
+		if (balancing.hitscan) {
+			fireHitscan()
+			return
+		}
+
 		object : BukkitRunnable() {
 			override fun run() {
 				if (tick())
@@ -62,6 +67,7 @@ class RayTracedParticleProjectile(
 			}
 		}.runTaskTimer(IonServer, 0L, 1L)
 	}
+
 
 	fun tick(): Boolean {
 		if (ticks * balancing.speed > balancing.range) return true // Out of range
@@ -225,5 +231,130 @@ class RayTracedParticleProjectile(
 			false,
 			false
 		)
+	}
+
+	private fun fireHitscan() {
+		val origin = location.clone()
+		val direction = origin.direction.normalize()
+		val world = origin.world
+
+		val result = world.rayTrace(
+			origin,
+			direction,
+			balancing.range,
+			FluidCollisionMode.NEVER,
+			true,
+			balancing.shotSize
+		) {
+			it != shooter && it is Damageable
+		}
+
+		val endPosition = result?.hitPosition
+			?: origin.toVector().add(
+				direction.clone().multiply(balancing.range)
+			)
+		val tracerVector = endPosition.clone()
+			.subtract(origin.toVector())
+
+		val tracerDistance = tracerVector.length()
+
+		for (loc in origin.alongVector(
+			tracerVector,
+			tracerDistance.roundToInt().coerceAtLeast(1)
+		)) {
+			world.spawnParticle(
+				particle, loc, 1,
+				0.0, 0.0, 0.0, 0.0,
+				dustOptions, true
+			)
+		}
+		val hitEntity = result?.hitEntity
+
+		if (hitEntity is Damageable) {
+			val hitPosition = result.hitPosition
+			val hitLocation = hitPosition.toLocation(world)
+
+			val distance = hitPosition.distance(origin.toVector())
+
+			val effectiveRange = balancing.effectiveRange
+			val falloffRange = balancing.range - effectiveRange
+			val falloffDistance = (distance - effectiveRange).coerceAtLeast(0.0)
+
+			var damage = balancing.damage
+
+			if (distance > effectiveRange && falloffRange > 0.0) {
+				damage = if (balancing.damageFalloffMultiplier == 0.0) {
+					// Linear falloff
+					(damage / -falloffRange) *
+						(falloffDistance - falloffRange)
+				} else {
+					// Original exponential falloff
+					val a = (balancing.damageFalloffMultiplier / (damage + 1.0))
+						.pow(1.0 / falloffRange)
+
+					((damage + balancing.damageFalloffMultiplier) *
+						a.pow(falloffDistance)) - balancing.damageFalloffMultiplier
+				}
+			}
+
+			damage = damage.coerceAtLeast(0.0)
+			var hasHeadshot = false
+
+			if (hitEntity is LivingEntity) {
+				if (balancing.shouldBypassHitTicks) {
+					hitEntity.noDamageTicks = 0
+				}
+
+				if (hitEntity !is Player) {
+					damage *= balancing.mobDamageMultiplier
+				}
+
+				// Headshot detection
+				if (balancing.shouldHeadshot &&
+					(hitEntity.eyeLocation.y - hitPosition.y) <
+					(.3 * balancing.shotSize)
+				) {
+					hasHeadshot = true
+					damage *= 1.5
+
+					world.spawnParticle(
+						Particle.CRIT, hitLocation, 10
+					)
+
+					shooter?.playSound(
+						sound(
+							key("horizonsend:blaster.hitmarker.standard"),
+							Source.PLAYER, 20f, 0.5f
+						)
+					)
+
+					shooter?.sendActionBar(
+						text("Headshot!", NamedTextColor.RED)
+					)
+				}
+			}
+
+			hitEntity.ionDamage(damage, shooter)
+
+			if (!hasHeadshot) {
+				shooter?.playSound(
+					sound(
+						key("horizonsend:blaster.hitmarker.standard"),
+						Source.PLAYER, 10f, 1f
+					)
+				)
+			}
+		}
+
+		val hitBlock = result?.hitBlock
+
+		if (hitBlock != null) {
+			world.playSound(
+				endPosition.toLocation(world),
+				"horizonsend:blaster.impact.standard",
+				1f,
+				1f
+			)
+		}
 	}
 }

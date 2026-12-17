@@ -61,6 +61,7 @@ object NamespacedKeys {
 	val MULTIBLOCK_SIGN_OFFSET = key("multiblock_sign_offset")
 
 	val CUSTOM_ENTITY = key("custom_entity")
+	val BREACHING_CHARGE_DISPLAY = key("breaching_charge_display")
 
 	val SPLITTER_DIRECTION = key("splitter_direction")
 	val USER = key("user")
