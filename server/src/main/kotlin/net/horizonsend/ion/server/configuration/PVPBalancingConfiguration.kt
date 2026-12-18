@@ -572,6 +572,7 @@ data class PVPBalancingConfiguration(
 			@JsonNames("postShotImmobilizationMillis")
 			val postShotSlowdownMillis: Long = 1000,
 			val postShotMovementSpeedMultiplier: Double = 0.1,
+			val groundedOnly: Boolean = true,
 		)
 
 		@Serializable
