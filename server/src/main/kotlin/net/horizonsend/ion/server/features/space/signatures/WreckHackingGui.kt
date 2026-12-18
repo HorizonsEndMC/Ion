@@ -105,9 +105,11 @@ class WreckHackingGui(
 			}
 		}
 		trapCandidates.shuffle()
-		for (i in 0 until minOf(difficulty.trapCount, trapCandidates.size)) {
-			val (r, c) = trapCandidates[i]
+		var trapsPlaced = 0
+		for ((r, c) in trapCandidates) {
+			if (trapsPlaced >= difficulty.trapCount) break
 			grid[r][c] = NODE_TRAP
+			if (isCoreReachable()) trapsPlaced++ else grid[r][c] = NODE_EMPTY
 		}
 
 		// starting position
@@ -139,6 +141,27 @@ class WreckHackingGui(
 				c in 0 until horizontalGridSize &&
 				isFirewall(r, c) && !revealed[r][c]
 		}
+	}
+
+	private fun isCoreReachable(): Boolean {
+		val visited = MutableList(verticalGridSize) { MutableList(horizontalGridSize) { false } }
+		val queue = ArrayDeque<Pair<Int, Int>>()
+		visited[playerRow][playerCol] = true
+		queue.add(playerRow to playerCol)
+
+		while (queue.isNotEmpty()) {
+			val (row, col) = queue.removeFirst()
+			if (row == coreRow && col == coreCol) return true
+
+			for ((r, c) in listOf(row - 1 to col, row + 1 to col, row to col - 1, row to col + 1)) {
+				if (r !in 0 until verticalGridSize || c !in 0 until horizontalGridSize) continue
+				if (visited[r][c] || isFirewall(r, c)) continue
+				visited[r][c] = true
+				queue.add(r to c)
+			}
+		}
+
+		return false
 	}
 
 	private fun getNodeItem(row: Int, col: Int): AbstractItem {
