@@ -161,29 +161,7 @@ class RayTracedParticleProjectile(
 		if (flyingHitEntity != null && flyingHitEntity is Damageable) {
 			flyingHitEntity.ionDamage(damage, shooter)
 
-			if (flyingHitEntity is Player) {
-				if (!glideDisabledPlayers.containsKey(flyingHitEntity.uniqueId)) {
-					Tasks.syncDelay(60) { // after 3 seconds
-						flyingHitEntity.information("Your rocket boots have rebooted.")
-					}
-				} // Send this first to prevent duplicate messages when shot multiple times
-				val hitNation = SLPlayer[flyingHitEntity.uniqueId]?.nation
-				val shooterNation = SLPlayer[shooter as Player].nation
-				val isSameNation = shooterNation?.let { shootNation ->
-					hitNation?.let { hitNation1 ->
-						RelationCache[
-							hitNation1, shootNation
-						] >= NationRelation.Level.ALLY
-					}
-				} ?: false
-
-				// Ignore nation if in arena
-				if ((isSameNation && flyingHitEntity.world.hasFlag(WorldFlag.ARENA)) || !isSameNation) {
-					glideDisabledPlayers[flyingHitEntity.uniqueId] =
-						System.currentTimeMillis() + 3000 // 3 second glide disable
-					flyingHitEntity.alert("Taking fire! Rocket boots powering down!")
-				}
-			}
+			if (flyingHitEntity is Player) disableRocketBoots(flyingHitEntity)
 
 			shooter?.playSound(sound(key("horizonsend:blaster.hitmarker.standard"), Source.PLAYER, 10f, 1f))
 			if (!balancing.shouldPassThroughEntities) return true
@@ -218,6 +196,32 @@ class RayTracedParticleProjectile(
 		return false
 	}
 
+	/** Disables the target's rocket boots (glide) for 3 seconds, unless they're an ally of the shooter outside an arena. */
+	private fun disableRocketBoots(target: Player) {
+		if (!glideDisabledPlayers.containsKey(target.uniqueId)) {
+			Tasks.syncDelay(300) { // after 3 seconds
+				target.information("Your rocket boots have rebooted.")
+			}
+		} // Send this first to prevent duplicate messages when shot multiple times
+
+		val hitNation = SLPlayer[target.uniqueId]?.nation
+		val shooterNation = (shooter as? Player)?.let { SLPlayer[it].nation }
+		val isSameNation = shooterNation?.let { shootNation ->
+			hitNation?.let { hitNation1 ->
+				RelationCache[
+					hitNation1, shootNation
+				] >= NationRelation.Level.ALLY
+			}
+		} ?: false
+
+		// Ignore nation if in arena
+		if ((isSameNation && target.world.hasFlag(WorldFlag.ARENA)) || !isSameNation) {
+			glideDisabledPlayers[target.uniqueId] =
+				System.currentTimeMillis() + 15000
+			target.alert("Taking fire! Rocket boots powering down!")
+		}
+	}
+
 	@Suppress("UnstableApiUsage")
 	private fun Damageable.ionDamage(damage: Double, damager: Entity?) {
 		if (damager == null) return
@@ -238,7 +242,8 @@ class RayTracedParticleProjectile(
 		val direction = origin.direction.normalize()
 		val world = origin.world
 
-		val result = world.rayTrace(
+		// 2 ray traces are used, one for flying, one for ground
+		val groundResult = world.rayTrace(
 			origin,
 			direction,
 			balancing.range,
@@ -246,8 +251,24 @@ class RayTracedParticleProjectile(
 			true,
 			balancing.shotSize
 		) {
-			it != shooter && it is Damageable
+			it != shooter && it is Damageable && (it as? Player)?.isGliding != true
 		}
+
+		val flyingResult = world.rayTrace(
+			origin,
+			direction,
+			balancing.range,
+			FluidCollisionMode.NEVER,
+			true,
+			balancing.shotSize * 4
+		) {
+			it != shooter && it is Damageable && (it as? Player)?.isGliding == true
+		}
+
+		// Use whichever hit is closest so the tracer and damage match what the shot actually reached
+		val originVec = origin.toVector()
+		val result = listOfNotNull(groundResult, flyingResult)
+			.minByOrNull { it.hitPosition.distanceSquared(originVec) }
 
 		val endPosition = result?.hitPosition
 			?: origin.toVector().add(
@@ -300,6 +321,9 @@ class RayTracedParticleProjectile(
 			damage = damage.coerceAtLeast(0.0)
 			var hasHeadshot = false
 
+			// Captured once so the predicate and the post-hit logic agree
+			val isGliderHit = hitEntity is Player && hitEntity.isGliding
+
 			if (hitEntity is LivingEntity) {
 				if (balancing.shouldBypassHitTicks) {
 					hitEntity.noDamageTicks = 0
@@ -309,8 +333,9 @@ class RayTracedParticleProjectile(
 					damage *= balancing.mobDamageMultiplier
 				}
 
-				// Headshot detection
-				if (balancing.shouldHeadshot &&
+				// Headshot detection (gliders are skipped, matching the projectile flying path)
+				if (!isGliderHit &&
+					balancing.shouldHeadshot &&
 					(hitEntity.eyeLocation.y - hitPosition.y) <
 					(.3 * balancing.shotSize)
 				) {
@@ -335,6 +360,8 @@ class RayTracedParticleProjectile(
 			}
 
 			hitEntity.ionDamage(damage, shooter)
+
+			if (hitEntity is Player && isGliderHit) disableRocketBoots(hitEntity)
 
 			if (!hasHeadshot) {
 				shooter?.playSound(

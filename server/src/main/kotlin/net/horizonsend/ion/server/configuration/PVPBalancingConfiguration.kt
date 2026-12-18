@@ -35,7 +35,7 @@ data class PVPBalancingConfiguration(
 	@Serializable
 	data class MeleeWeapons(
 		var energySwordBalancing: MeleeWeaponBalancing = MeleeWeaponBalancing(
-			damage = 7.0,
+			damage = 20.0,
 			speedUp = 0.0,
 			attackSpeed = -2.4,
 			knockback = 0.0,
@@ -43,7 +43,7 @@ data class PVPBalancingConfiguration(
 			sneakingSpeed = 0.0,
 			knockBackResistance = 0.0,
 			stepHeight = 0.0,
-			blockCooldownTime = 15,
+			blockCooldownTime = 50,
 		),
 	) {
 		@Serializable
@@ -63,7 +63,7 @@ data class PVPBalancingConfiguration(
 	@Serializable
 	data class Throwables(
 		val detonator: ThrowableBalancing = ThrowableBalancing(
-			30.0,
+			60.0,
 			4.0,
 			1.0,
 			5,
@@ -209,7 +209,7 @@ data class PVPBalancingConfiguration(
 			shotSize = 0.5,
 			shouldAkimbo = false,
 			shouldBypassHitTicks = true,
-			shouldHeadshot = false,
+			shouldHeadshot = true,
 			shouldPassThroughEntities = false,
 			speed = 7.25,
 			timeBetweenShots = 6,
@@ -412,7 +412,7 @@ data class PVPBalancingConfiguration(
 		val sniper: Singleshot = Singleshot(
 			hitscan = true,
 			effectiveRange = 100.0,
-			damage = 60.0,
+			damage = 40.0,
 			damageFalloffMultiplier = 30.0,
 			capacity = 5,
 			ammoPerRefill = 20,
@@ -452,7 +452,7 @@ data class PVPBalancingConfiguration(
 		val shotgun: Multishot = Multishot(
 			hitscan = false,
 			effectiveRange = 0.0,
-			damage = 10.0,
+			damage = 20.0,
 			damageFalloffMultiplier = 0.25,
 			delay = 0,
 			capacity = 4,
@@ -570,7 +570,7 @@ data class PVPBalancingConfiguration(
 			val allowMovementWhileHeld: Boolean = false,
 			val heldMovementSpeedMultiplier: Double = 0.2,
 			@JsonNames("postShotImmobilizationMillis")
-			val postShotSlowdownMillis: Long = 500,
+			val postShotSlowdownMillis: Long = 1000,
 			val postShotMovementSpeedMultiplier: Double = 0.1,
 			val groundedOnly: Boolean = true,
 		)
@@ -733,7 +733,7 @@ data class PVPBalancingConfiguration(
 			timeBetweenShots = 60,
 			consumesAmmo = true,
 			magazineIdentifier = "SMOKE_MAGAZINE",
-			refillType = "minecraft:emerald",
+			refillType = "ion:SMOKE_GRENADE",
 			soundReloadStart = SoundInfo(
 				"horizonsend:blaster.cannon.reload.start",
 				volume = 1f,
@@ -761,7 +761,7 @@ data class PVPBalancingConfiguration(
 			timeBetweenShots = 60,
 			consumesAmmo = true,
 			magazineIdentifier = "DETONATOR_MAGAZINE",
-			refillType = "minecraft:emerald",
+			refillType = "ion:DETONATOR",
 			soundReloadStart = SoundInfo(
 				"horizonsend:blaster.cannon.reload.start",
 				volume = 1f,
@@ -848,11 +848,11 @@ data class PVPBalancingConfiguration(
 				override var soundReloadStart: SoundInfo,
 				override var soundReloadFinish: SoundInfo,
 				override var soundFire: SoundInfo,
-				val shieldDamageMultiplier: Double = 0.25,
-				val playerDamage: Double = 4.0,
+				val shieldDamageMultiplier: Double = 10.0,
+				val playerDamage: Double = 50.0,
 				val playerDamageRadius: Double = 2.0,
 				val placementRange: Double = 5.0,
-				val blockDamageRadius: Int = 1,
+				val blockDamageRadius: Int = 2,
 			) : RemoteExplosives()
 
 		abstract class Launchers : EnergyWeapons.RangedItemBalancing {

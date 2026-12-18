@@ -28,7 +28,8 @@ object StealthModuleMod : ItemModification {
 	override val displayName: Component = ofChildren(Component.text("Stealth", GRAY), Component.text(" Module", GOLD))
 
 	override fun getAttributes(): List<CustomItemAttribute> = listOf(PotionEffectAttribute(setOf(EquipmentSlot.HEAD), INVISIBILITY, 60, 2, 1) { entity, _, _ ->
-		entity is Player
-			&& !entity.world.hasFlag(WorldFlag.ARENA)
+		entity is Player && entity.world.let {
+			it.hasFlag(WorldFlag.ARENA) || it.hasFlag(WorldFlag.NOT_SECURE)
+		}
 	})
 }

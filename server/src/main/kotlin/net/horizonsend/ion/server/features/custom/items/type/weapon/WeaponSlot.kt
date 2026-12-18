@@ -5,7 +5,7 @@ enum class WeaponSlot(val perItemType: Boolean = false) {
 	PRIMARY,
 	SECONDARY,
 	TERTIARY,
+	LAUNCHER,
 	MAGAZINE(perItemType = true),
-	LAUNCHER(perItemType = true),
 	STIM,
 }
