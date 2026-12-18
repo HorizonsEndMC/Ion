@@ -13,10 +13,8 @@ import net.horizonsend.ion.server.miscellaneous.utils.text.itemLore
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.empty
 import net.kyori.adventure.text.Component.text
-import net.kyori.adventure.text.Component.translatable
 import net.kyori.adventure.text.format.NamedTextColor.AQUA
 import net.kyori.adventure.text.format.NamedTextColor.GRAY
-import org.bukkit.Material.matchMaterial
 import org.bukkit.inventory.ItemStack
 import java.util.function.Supplier
 
@@ -46,7 +44,7 @@ class AmmunitionStorage(val balancingSupplier: Supplier<out AmmoStorageBalancing
 		val balancing = balancingSupplier.get()
 		val lines = listOf(
 			AMMO.formatLore(getAmmo(itemStack), balancingSupplier.get().capacity).itemLore,
-			if (consumesAmmo) ofChildren(text("Refill: ", GRAY), translatable(matchMaterial(balancing.refillType)!!.translationKey(), AQUA)).itemLore else empty()
+			if (consumesAmmo) ofChildren(text("Refill: ", GRAY), AmmunitionRefillType(balancing.refillType).displayName.color(AQUA)).itemLore else empty()
 		)
 
 		return lines
@@ -54,8 +52,7 @@ class AmmunitionStorage(val balancingSupplier: Supplier<out AmmoStorageBalancing
 
 	override fun getAttributes(baseItem: ItemStack): Iterable<CustomItemAttribute> {
 		val balancing = balancingSupplier.get()
-		return listOf(AmmunitionRefillType(matchMaterial(balancing.refillType)!!)) //TODO enum usage of material
-
+		return listOf(AmmunitionRefillType(balancing.refillType))
 	}
 
 	override fun registerSerializers(serializationManager: SerializationManager) {

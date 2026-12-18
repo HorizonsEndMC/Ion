@@ -1,6 +1,7 @@
 ﻿package net.horizonsend.ion.server.features.multiblock.crafting
 
 import io.papermc.paper.util.Tick
+import net.horizonsend.ion.server.configuration.ConfigurationFiles
 import net.horizonsend.ion.server.core.registration.IonRegistryKey
 import net.horizonsend.ion.server.core.registration.keys.AtmosphericGasKeys
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys
@@ -255,6 +256,21 @@ class MultiblockRecipeRegistry : Registry<MultiblockRecipe<*>>(RegistryKeys.MULT
 			result = ResultHolder.of(WarmupResult<FurnaceEnviornment>(
 				Duration.ofSeconds(1),
 				ItemResult.simpleResult(CustomItemKeys.LOADED_BREACHER_SHELL),
+			))
+				.playSound(Sound.sound(NamespacedKeys.packKey("industry.load"), SoundCategory.BLOCKS, 1.0f, 1.0f), true)
+				.updateProgressText()
+				.updateFurnace()
+		))
+
+		register(MultiblockRecipeKeys.BREACHING_CHARGE_LOADING, FurnaceMultiblockRecipe(
+			key = MultiblockRecipeKeys.BREACHING_CHARGE_LOADING,
+			clazz = AmmoLoaderMultiblock.AmmoLoaderMultiblockEntity::class,
+			smeltingItem = ItemRequirement.CustomItemRequirement(CustomItemKeys.BREACHING_CHARGE),
+			fuelItem = null,
+			power = PowerRequirement(1),
+			result = ResultHolder.of(WarmupResult<FurnaceEnviornment>(
+				Duration.ofSeconds(1),
+				ItemResult.simpleResult(CustomItemKeys.LOADED_BREACHING_CHARGE),
 			))
 				.playSound(Sound.sound(NamespacedKeys.packKey("industry.load"), SoundCategory.BLOCKS, 1.0f, 1.0f), true)
 				.updateProgressText()

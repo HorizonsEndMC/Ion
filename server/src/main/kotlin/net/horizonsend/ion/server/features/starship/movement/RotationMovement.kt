@@ -21,14 +21,15 @@ class RotationMovement(starship: ActiveStarship, val clockwise: Boolean) : Stars
 	private val sinTheta: Double = sin(Math.toRadians(theta))
 
 	override fun movePassenger(passenger: Entity) {
-		val newLoc = displaceLocation(passenger.location)
-		if (passenger is Player && passenger.isOnline) {
-			newLoc.pitch = passenger.location.pitch
+		val oldLoc = passenger.location
+		val newLoc = displaceLocation(oldLoc)
+		newLoc.pitch = oldLoc.pitch
 
+		if (passenger is Player && passenger.isOnline) {
 			newLoc.yaw = if (passenger.getSetting(PlayerSettings::playerRotateWithShip) == true) {
-				newLoc.yaw + passenger.location.yaw
+				newLoc.yaw + oldLoc.yaw
 			} else {
-				passenger.location.yaw
+				oldLoc.yaw
 			}
 
 			passenger.teleport(
@@ -39,7 +40,7 @@ class RotationMovement(starship: ActiveStarship, val clockwise: Boolean) : Stars
 				TeleportFlag.EntityState.RETAIN_VEHICLE
 			)
 		} else {
-			newLoc.yaw = newLoc.yaw + passenger.location.yaw
+			newLoc.yaw = newLoc.yaw + oldLoc.yaw
 			passenger.teleport(newLoc)
 		}
 	}

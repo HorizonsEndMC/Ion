@@ -453,6 +453,15 @@ object DataMigrators : IonServerComponent() {
 				.build()
 			)
 			.addMigrator(AspectMigrator
+				.builder(CustomItemKeys.BLASTER_CARBINE)
+				.addAdditionalIdentifier("CARBINE")
+				.setModel("weapon/blaster/blaster_carbine")
+				.pullLore(CustomItemKeys.BLASTER_CARBINE)
+				.changeIdentifier("RIFLE", "BLASTER_CARBINE")
+				.setDataComponent(DataComponentTypes.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.itemAttributes().build())
+				.build()
+			)
+			.addMigrator(AspectMigrator
 				.builder(CustomItemKeys.BLASTER_PISTOL)
 				.addAdditionalIdentifier("PISTOL")
 				.setModel("weapon/blaster/pistol")

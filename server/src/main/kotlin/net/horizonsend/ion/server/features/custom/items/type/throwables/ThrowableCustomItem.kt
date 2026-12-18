@@ -9,6 +9,7 @@ import net.horizonsend.ion.server.features.custom.items.component.CustomItemComp
 import net.horizonsend.ion.server.features.custom.items.component.Listener
 import net.horizonsend.ion.server.features.custom.items.util.ItemFactory
 import net.kyori.adventure.text.Component
+import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.Dispenser as DispenserState
 import org.bukkit.block.data.type.Dispenser as DispenserData
@@ -89,18 +90,26 @@ abstract class ThrowableCustomItem(
 		thrower: LivingEntity?,
 		maxTicks: Int = balancing.maxTicks
 	) {
-		val newItemStack = constructItemStack()
-		newItemStack.amount = 1
+		startProjectile(itemEntity, direction, thrower, maxTicks)
+		itemEntity.world.playSound(itemEntity, "laser", 5f, 0.5f)
+		item.amount = 0
+	}
 
+	internal fun launchProjectile(origin: Location, velocity: Vector, shooter: LivingEntity) {
+		val stack = constructItemStack()
+		stack.amount = 1
+		val entity = origin.world.dropItem(origin, stack)
+		startProjectile(entity, velocity, shooter, balancing.maxTicks)
+	}
+
+	private fun startProjectile(itemEntity: Item, direction: Vector, thrower: LivingEntity?, maxTicks: Int) {
 		itemEntity.pickupDelay = Integer.MAX_VALUE
 		itemEntity.health = balancing.maxHealth
 		itemEntity.velocity = direction
 
 		val thrown = constructThrownRunnable(itemEntity, maxTicks, thrower)
 
-		itemEntity.world.playSound(itemEntity, "laser", 5f, 0.5f)
 		thrown.runTaskTimer(IonServer, 1, balancing.tickInterval)
-		item.amount = 0
 	}
 
 	abstract fun constructThrownRunnable(item: Item, maxTicks: Int = balancing.maxTicks, damageSource: Entity?): ThrownCustomItem

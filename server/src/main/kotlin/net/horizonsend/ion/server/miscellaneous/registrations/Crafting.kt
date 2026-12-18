@@ -16,6 +16,7 @@ import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ARMOR_MO
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ARMOR_MODIFICATION_ROCKET_BOOSTING
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ARMOR_MODIFICATION_SHOCK_ABSORBING
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ARMOR_MODIFICATION_SPEED_BOOSTING
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ARMOR_MODIFICATION_STEALTH_MODULE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ASSEMBLY_CORE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ATAVUM
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ATAVUM_BLOCK
@@ -25,13 +26,17 @@ import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BATTERY_
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BATTERY_M
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BATTLECRUISER_REACTOR_CORE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_CANNON
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_CARBINE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_PISTOL
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_REVOLVER
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_RIFLE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_SHOTGUN
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BLASTER_SNIPER
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BREACHING_CHARGE
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.BREACHING_CHARGE_MAGAZINE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.UNLOADED_BREACHER_SHELL
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CANNON_RECEIVER
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CARBINE_RECEIVER
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CHEESE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CHEESE_BUCKET
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CHEESEBURGER
@@ -150,6 +155,7 @@ import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.UNCHARGE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.CHARGED_SHELL
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.COMBAT_PROBE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.DATA_CHIP
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.DETONATOR_MAGAZINE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.UNLOADED_ENTROPIC_CHARGE
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.GUIDANCE_SYSTEM
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.HEAVY_MISSILE
@@ -181,7 +187,12 @@ import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.ZIRCON_B
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.EMPTY_STIM
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.STRENGTH_STIM
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.HEALTH_STIM
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.LAUNCHER_DETONATOR
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.LAUNCHER_RECEIVER
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.LAUNCHER_SMOKE
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.REMOTE_DETONATOR
 import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.RESISTANCE_STIM
+import net.horizonsend.ion.server.core.registration.keys.CustomItemKeys.SMOKE_MAGAZINE
 import net.horizonsend.ion.server.features.custom.items.CustomItem
 import net.horizonsend.ion.server.miscellaneous.registrations.persistence.NamespacedKeys
 import net.horizonsend.ion.server.miscellaneous.utils.ALL_GLASS_TYPES
@@ -497,6 +508,13 @@ object Crafting : IonServerComponent() {
 			setIngredient('g', GOLD_BLOCK)
 			setIngredient('i', IRON_TRAPDOOR)
 		}
+		shaped("carbine_receiver", CARBINE_RECEIVER.getValue().constructItemStack(), CraftingBookCategory.MISC) {
+			shape(" t ", "id ", " t ")
+
+			setIngredient('t', ExactChoice(TITANIUM_INGOT.getValue().constructItemStack()))
+			setIngredient('d', ALUMINUM_BLOCK)
+			setIngredient('i', IRON_TRAPDOOR)
+		}
 		shaped("smb_receiver", SMB_RECEIVER.getValue().constructItemStack(), CraftingBookCategory.MISC) {
 			shape(" t ", "id ", " t ")
 
@@ -527,6 +545,13 @@ object Crafting : IonServerComponent() {
 			setIngredient('b', ALUMINUM_BLOCK)
 			setIngredient('g', GOLD_INGOT)
 		}
+		shaped("launcher_receiver", LAUNCHER_RECEIVER.getValue().constructItemStack(), CraftingBookCategory.MISC) {
+			shape("   ", " ba", "g  ")
+
+			setIngredient('a', TITANIUM_INGOT)
+			setIngredient('b', TITANIUM_BLOCK)
+			setIngredient('g', GOLD_INGOT)
+		}
 		shaped("pistol", BLASTER_PISTOL.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
 			shape("   ", "apb", "c  ")
 
@@ -550,6 +575,15 @@ object Crafting : IonServerComponent() {
 
 			setIngredient('a', ExactChoice(ALUMINUM_INGOT.getValue().constructItemStack()))
 			setIngredient('p', RIFLE_RECEIVER.getValue().constructItemStack())
+			setIngredient('b', GUN_BARREL.getValue().constructItemStack())
+			setIngredient('c', CIRCUITRY.getValue().constructItemStack())
+
+		}
+		shaped("carbine", BLASTER_CARBINE.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape("   ", "apb", "ac ")
+
+			setIngredient('a', ExactChoice(ALUMINUM_INGOT.getValue().constructItemStack()))
+			setIngredient('p', CARBINE_RECEIVER.getValue().constructItemStack())
 			setIngredient('b', GUN_BARREL.getValue().constructItemStack())
 			setIngredient('c', CIRCUITRY.getValue().constructItemStack())
 
@@ -589,8 +623,30 @@ object Crafting : IonServerComponent() {
 			setIngredient('p', CANNON_RECEIVER.getValue().constructItemStack())
 			setIngredient('b', GUN_BARREL.getValue().constructItemStack())
 			setIngredient('c', CIRCUITRY.getValue().constructItemStack())
+		}
+		shaped("detonator_launcher", LAUNCHER_DETONATOR.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape(" a ", " db", "l  ")
 
 			setIngredient('a', ExactChoice(ALUMINUM_INGOT.getValue().constructItemStack()))
+			setIngredient('l', LAUNCHER_RECEIVER.getValue().constructItemStack())
+			setIngredient('b', GUN_BARREL.getValue().constructItemStack())
+			setIngredient('d', DETONATOR.getValue().constructItemStack())
+		}
+		shaped("smoke_launcher", LAUNCHER_SMOKE.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape(" a ", " sb", "l  ")
+
+			setIngredient('a', ExactChoice(ALUMINUM_INGOT.getValue().constructItemStack()))
+			setIngredient('l', LAUNCHER_RECEIVER.getValue().constructItemStack())
+			setIngredient('b', GUN_BARREL.getValue().constructItemStack())
+			setIngredient('s', SMOKE_GRENADE.getValue().constructItemStack())
+		}
+		shaped("remote_detonator", REMOTE_DETONATOR.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape("ara", "aca", "asa")
+
+			setIngredient('a', ExactChoice(ALUMINUM_INGOT.getValue().constructItemStack()))
+			setIngredient('r', REDSTONE)
+			setIngredient('c', CIRCUITRY.getValue().constructItemStack())
+			setIngredient('s', SCORDITE_BLOCK.getValue().constructItemStack())
 		}
 		shaped("power_drill_basic", POWER_DRILL_BASIC.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
 			shape("i  ", " bt", " ts")
@@ -734,6 +790,30 @@ object Crafting : IonServerComponent() {
 			setIngredient('r', REDSTONE)
 
 		}
+		shaped("smoke_magazine", SMOKE_MAGAZINE.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape("   ", "rer", "ttt")
+
+			setIngredient('t', ExactChoice(TITANIUM_INGOT.getValue().constructItemStack()))
+			setIngredient('e', SMOKE_GRENADE)
+			setIngredient('r', REDSTONE)
+
+		}
+		shaped("detonator_magazine", DETONATOR_MAGAZINE.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape("   ", "rer", "ttt")
+
+			setIngredient('t', ExactChoice(TITANIUM_INGOT.getValue().constructItemStack()))
+			setIngredient('e', DETONATOR)
+			setIngredient('r', REDSTONE)
+
+		}
+		shaped("breaching_charge_magazine", BREACHING_CHARGE_MAGAZINE.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape("   ", "rer", "ttt")
+
+			setIngredient('t', ExactChoice(TITANIUM_INGOT.getValue().constructItemStack()))
+			setIngredient('e', BREACHING_CHARGE)
+			setIngredient('r', REDSTONE)
+
+		}
 		shaped("empty_gas_canister", GAS_CANISTER_EMPTY.getValue().constructItemStack()) {
 			shape(" i ", "igi", " i ")
 
@@ -754,6 +834,14 @@ object Crafting : IonServerComponent() {
 			setIngredient('i', IRON_INGOT)
 			setIngredient('t', TITANIUM_INGOT.getValue().constructItemStack())
 			setIngredient('c', COAL)
+		}
+		shaped("breachingCharge", BREACHING_CHARGE.getValue().constructItemStack(), CraftingBookCategory.EQUIPMENT) {
+			shape("ara", "tdt", "ara")
+
+			setIngredient('r', REDSTONE)
+			setIngredient('t', TITANIUM_INGOT.getValue().constructItemStack())
+			setIngredient('d', DETONATOR)
+			setIngredient('a', ALUMINUM_INGOT.getValue().constructItemStack())
 		}
 		materialBlockRecipes(ALUMINUM_BLOCK, ALUMINUM_INGOT)
 		materialBlockRecipes(RAW_ALUMINUM_BLOCK, RAW_ALUMINUM)
@@ -990,6 +1078,7 @@ object Crafting : IonServerComponent() {
 		registerPowerArmorModule(ARMOR_MODIFICATION_NIGHT_VISION, MaterialChoice(SPIDER_EYE))
 		registerPowerArmorModule(ARMOR_MODIFICATION_ENVIRONMENT, MaterialChoice(CHAINMAIL_HELMET))
 		registerPowerArmorModule(ARMOR_MODIFICATION_PRESSURE_FIELD, ExactChoice(GAS_CANISTER_EMPTY.getValue().constructItemStack()))
+		registerPowerArmorModule(ARMOR_MODIFICATION_STEALTH_MODULE, center = ExactChoice(SCORDITE_BLOCK.getValue().constructItemStack()))
 
 		fun registerSwordRecipes(sword: IonRegistryKey<CustomItem, out CustomItem>, choice: RecipeChoice) = shaped(sword.key.lowercase(), sword, CraftingBookCategory.EQUIPMENT) {
 			shape("aga", "a*a", "ata")

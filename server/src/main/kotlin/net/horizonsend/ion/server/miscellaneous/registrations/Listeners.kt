@@ -5,6 +5,7 @@ import net.horizonsend.ion.server.features.client.VoidNetwork
 import net.horizonsend.ion.server.features.client.networking.packets.WorldPacket
 import net.horizonsend.ion.server.features.custom.blocks.CustomBlockListeners
 import net.horizonsend.ion.server.features.custom.items.CustomItemListeners
+import net.horizonsend.ion.server.features.custom.items.type.weapon.WeaponLoadoutListener
 import net.horizonsend.ion.server.features.custom.items.type.PersonalTransporterManager
 import net.horizonsend.ion.server.features.custom.items.type.tool.mods.ToolModMenu
 import net.horizonsend.ion.server.features.custom.items.type.weapon.blaster.BlasterListeners
@@ -65,6 +66,7 @@ val listeners: List<Listener> = listOf(
 	BlasterListeners(),
 	CancelListeners(),
 	CustomItemListeners,
+	WeaponLoadoutListener,
 	CustomBlockListeners,
 	EdenFixer9000(),
 	GameplayTweaksListeners(),

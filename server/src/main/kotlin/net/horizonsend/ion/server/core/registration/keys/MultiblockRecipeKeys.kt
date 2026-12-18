@@ -23,6 +23,7 @@ object MultiblockRecipeKeys : KeyRegistry<MultiblockRecipe<*>>(RegistryKeys.MULT
 	val ARSENAL_MISSILE_LOADING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("ARSENAL_MISSILE_LOADING")
 	val SALAMI_CURING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("SALAMI_CURING")
 	val ASTRONAUT_ICE_CREAM_DEHYDRATING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("ASTRONAUT_ICE_CREAM_DEHYDRATING")
+	val BREACHING_CHARGE_LOADING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("BREACHING_CHARGE_LOADING")
 	val BREACHER_SHELL_LOADING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("BREACHER_SHELL_LOADING")
 	val STASIS_CHARGE_LOADING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("STASIS_CHARGE_LOADING")
 	val ENTROPIC_CHARGE_LOADING = registerTypedKey<MultiblockRecipe<FurnaceEnviornment>>("ENTROPIC_CHARGE_LOADING")

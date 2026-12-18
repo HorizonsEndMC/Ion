@@ -12,6 +12,7 @@ import net.horizonsend.ion.server.features.custom.items.component.CustomComponen
 import net.horizonsend.ion.server.features.custom.items.component.CustomItemComponentManager
 import net.horizonsend.ion.server.features.custom.items.component.FlavorText
 import net.horizonsend.ion.server.features.custom.items.component.Listener.Companion.playerConsumeListener
+import net.horizonsend.ion.server.features.custom.items.type.weapon.WeaponSlot
 import net.horizonsend.ion.server.features.custom.items.util.ItemFactory
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
@@ -20,6 +21,8 @@ import org.bukkit.NamespacedKey
 import org.bukkit.Registry
 import org.bukkit.potion.PotionEffect
 import java.util.function.Supplier
+import org.bukkit.persistence.PersistentDataType
+import org.bukkit.inventory.ItemStack
 
 
 class ConsumableItem(
@@ -33,7 +36,8 @@ class ConsumableItem(
 	canAlwaysEat: Boolean = true,
 	consumeCooldown: Int,
 	lore: List<Component> = listOf(),
-	balancingSupplier: Supplier<PVPBalancingConfiguration.Consumables.ConsumableBalancing>
+	balancingSupplier: Supplier<PVPBalancingConfiguration.Consumables.ConsumableBalancing>,
+	override val weaponSlot: WeaponSlot? = null,
 ) : CustomItem(
 	key,
 	displayName,
@@ -58,16 +62,59 @@ class ConsumableItem(
 ) {
 	val loreComponent = FlavorText(lore)
 	val balancing = balancingSupplier.get()
-
-	override val customComponents: CustomItemComponentManager = CustomItemComponentManager(serializationManager).apply {
-		addComponent(CustomComponentTypes.LISTENER_PLAYER_CONSUME, playerConsumeListener(this@ConsumableItem) consume@ { event, foodItem, itemStack ->
-			val potionEffectType = NamespacedKey.fromString(balancing.potionEffectType)?.let { Registry.EFFECT.getOrThrow(it) }?:return@consume
-			val effect = PotionEffect(potionEffectType, balancing.potionEffectDuration, balancing.potionEffectAmplifier)
-			val player = event.player
-			player.addPotionEffect(effect)
-			player.setCooldown(itemStack, balancing.timeBetweenConsumption)
-		})
-		addComponent(CustomComponentTypes.FLAVOR_TEXT, loreComponent)
+	private val usesKey = NamespacedKey("ion", "remaining_uses")
+	fun getRemainingUses(itemStack: ItemStack): Int {
+		return itemStack.persistentDataContainer.get(
+			usesKey,
+			PersistentDataType.INTEGER
+		) ?: balancing.uses
 	}
 
+	fun setRemainingUses(itemStack: ItemStack, uses: Int) {
+		itemStack.editPersistentDataContainer {
+			it.set(
+				usesKey,
+				PersistentDataType.INTEGER,
+				uses
+			)
+		}
+	}
+
+	override val customComponents: CustomItemComponentManager = CustomItemComponentManager(serializationManager).apply {
+		addComponent(CustomComponentTypes.FLAVOR_TEXT, loreComponent)
+		addComponent(
+			CustomComponentTypes.LISTENER_PLAYER_CONSUME,
+			playerConsumeListener(this@ConsumableItem) consume@{ event, foodItem, itemStack ->
+
+				val potionEffectType =
+					NamespacedKey.fromString(balancing.potionEffectType)
+						?.let { Registry.EFFECT.getOrThrow(it) }
+						?: return@consume
+
+				val effect = PotionEffect(
+					potionEffectType,
+					balancing.potionEffectDuration,
+					balancing.potionEffectAmplifier
+				)
+
+				val player = event.player
+				val remainingUses = getRemainingUses(itemStack) - 1
+
+				if (remainingUses > 0) {
+					val replacement = itemStack.clone()
+					replacement.amount = 1
+
+					setRemainingUses(replacement, remainingUses)
+
+					event.replacement = replacement
+				}
+
+				player.addPotionEffect(effect)
+				player.setCooldown(
+					itemStack,
+					balancing.timeBetweenConsumption
+				)
+			}
+		)
+	}
 }
