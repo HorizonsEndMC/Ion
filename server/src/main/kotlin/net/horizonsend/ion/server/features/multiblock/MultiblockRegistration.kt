@@ -118,10 +118,10 @@ import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.ShieldCommandBurstMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.SkirmishCommandBurstMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.checklist.SmallReactorMultiblock
-import net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell.AmplifiedGravityWellMultiblock
+// import net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell.AmplifiedGravityWellMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell.DisruptorMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell.InterdictionWellMultiblock
-import net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell.StandardGravityWellMultiblock
+// import net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell.StandardGravityWellMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.hyperdrive.HyperHyperDrive
 import net.horizonsend.ion.server.features.multiblock.type.starship.hyperdrive.HyperdriveMultiblockClass1
 import net.horizonsend.ion.server.features.multiblock.type.starship.hyperdrive.HyperdriveMultiblockClass2
@@ -499,8 +499,8 @@ object MultiblockRegistration : IonServerComponent() {
 		registerMultiblock(EventShieldMultiblock)
 
 		// Starship misc
-		registerMultiblock(StandardGravityWellMultiblock)
-		registerMultiblock(AmplifiedGravityWellMultiblock)
+		// registerMultiblock(StandardGravityWellMultiblock)
+		// registerMultiblock(AmplifiedGravityWellMultiblock)
 		registerMultiblock(HornMultiblock)
 		registerMultiblock(InterdictionWellMultiblock)
 		registerMultiblock(DisruptorMultiblock)

@@ -1,6 +1,6 @@
 package net.horizonsend.ion.server.features.multiblock.type.starship.gravitywell
 
-import net.horizonsend.ion.server.features.multiblock.shape.MultiblockShape
+/* import net.horizonsend.ion.server.features.multiblock.shape.MultiblockShape
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.text
 import org.bukkit.Material
@@ -149,3 +149,4 @@ object AmplifiedGravityWellMultiblock : GravityWellMultiblock() {
 		}
 	}
 }
+*/
