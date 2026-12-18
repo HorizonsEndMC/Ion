@@ -80,7 +80,7 @@ class PowerArmorItem(
 ) {
 	override val customComponents: CustomItemComponentManager = CustomItemComponentManager(serializationManager).apply {
 		addComponent(POWER_STORAGE, PowerStorage(50000, 0, true))
-		addComponent(MOD_MANAGER, ModManager(maxMods = 1))
+		addComponent(MOD_MANAGER, ModManager(maxMods = 2))
 
 		addComponent(CustomComponentTypes.LISTENER_PLAYER_INTERACT, rightClickListener(
 			this@PowerArmorItem,
