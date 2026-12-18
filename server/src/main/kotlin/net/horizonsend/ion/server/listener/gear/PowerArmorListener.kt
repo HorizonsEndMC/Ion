@@ -2,9 +2,11 @@ package net.horizonsend.ion.server.listener.gear
 
 import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent
+import net.horizonsend.ion.common.database.cache.nations.NationCache
 import net.horizonsend.ion.server.core.registration.IonRegistryKey
 import net.horizonsend.ion.server.core.registration.keys.ItemModKeys
 import net.horizonsend.ion.server.core.registration.registries.CustomItemRegistry.Companion.customItem
+import net.horizonsend.ion.server.features.cache.PlayerCache
 import net.horizonsend.ion.server.features.custom.items.component.CustomComponentTypes
 import net.horizonsend.ion.server.features.custom.items.component.CustomComponentTypes.Companion.POWER_STORAGE
 import net.horizonsend.ion.server.features.custom.items.type.armor.PowerArmorItem
@@ -25,8 +27,13 @@ import org.bukkit.event.entity.EntityToggleGlideEvent
 import org.bukkit.event.player.PlayerMoveEvent
 import org.bukkit.event.player.PlayerToggleSneakEvent
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.LeatherArmorMeta
 import java.time.Instant
 import java.util.UUID
+import net.kyori.adventure.text.Component.text
+import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.Color
 
 private val lastMoved = HashMap<UUID, Long>()
 
@@ -41,30 +48,27 @@ object PowerArmorListener : SLEventListener() {
 		val slot: PlayerArmorChangeEvent.SlotType = event.slotType
 
 		Tasks.sync {
-//			if (!player.isOnline) {
-//				return@sync
-//			}
-//
-//			val item: ItemStack = player.inventory.armorContents[3 - slot.ordinal] ?: return@sync
-//			val customItem: CustomItems.PowerArmorItem = CustomItems[item] as? CustomItems.PowerArmorItem ?: return@sync
-//
-//			val meta = item.itemMeta as LeatherArmorMeta
-//			if (meta.displayName != customItem.displayName) {
-//				return@sync
-//			}
-//
-//			val nation = PlayerCache[player].nationOid?.let(NationCache::get) ?: return@sync
-//			val nationColor = nation.color
-//
-//			if (meta.color.asRGB() == nationColor) {
-//				return@sync
-//			}
-//
-//			val bukkitColor: Color = Color.fromRGB(nationColor)
-//			meta.setColor(bukkitColor)
-//			item.itemMeta = meta
-//			player.updateInventory()
-//			player action "&7&oPower armor color changed to match nation color (rename it in an anvil to fix this)"
+			if (!player.isOnline) return@sync
+
+			val armor = player.inventory.armorContents
+			val item: ItemStack = armor[3 - slot.ordinal] ?: return@sync
+			if (item.customItem !is PowerArmorItem) return@sync
+
+			val meta = item.itemMeta as? LeatherArmorMeta ?: return@sync
+
+			val nation = PlayerCache[player].nationOid?.let { NationCache[it] } ?: return@sync
+			val nationColor = nation.color
+
+			if (meta.color?.asRGB() == nationColor) return@sync
+
+			meta.setColor(Color.fromRGB(nationColor))
+			item.itemMeta = meta
+			player.inventory.armorContents = armor
+			player.updateInventory()
+
+			player.sendActionBar(
+				text("Power armor color changed to match nation color.", NamedTextColor.GRAY, TextDecoration.ITALIC)
+			)
 		}
 	}
 
