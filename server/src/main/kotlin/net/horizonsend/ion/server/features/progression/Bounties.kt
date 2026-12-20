@@ -116,13 +116,13 @@ object Bounties : IonServerComponent() {
 	}
 
 	fun collectBounty(hunter: Player, target: SLPlayerId, targetName: String) {
-		val cached = PlayerCache[target]
-		val bounty = cached.bounty
+		val cached = PlayerCache.getIfOnline(target.uuid)
+		val bounty = cached?.bounty ?: SLPlayer.findPropById(target, SLPlayer::bounty) ?: return
 
 		if (bounty <= 0.0) return
 
 		val hunterNation = PlayerCache.getIfOnline(hunter)?.nationOid
-		val targetNation = PlayerCache.getIfOnline(target.uuid)?.nationOid
+		val targetNation = if (cached != null) cached.nationOid else SLPlayer.findPropById(target, SLPlayer::nation)
 
 		val relation = if (hunterNation != null && targetNation != null) RelationCache[hunterNation, targetNation] else NationRelation.Level.NONE
 		if (relation >= NationRelation.Level.ALLY) return
