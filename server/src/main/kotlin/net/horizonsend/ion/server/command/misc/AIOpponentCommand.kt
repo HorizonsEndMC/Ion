@@ -38,6 +38,9 @@ import java.util.UUID
 @CommandPermission("ion.command.aiopponent")
 object AIOpponentCommand : SLCommand() {
 	private const val MAX_SPAWNS = 5
+	private const val PENDING_SPAWN_TIMEOUT_MILLIS = 30_000L
+
+	private val pendingSpawns = mutableMapOf<UUID, MutableList<Long>>()
 
 	override fun onEnable(manager: PaperCommandManager) {
 		manager.commandCompletions.registerAsyncCompletion("allTemplates") {
@@ -133,7 +136,7 @@ object AIOpponentCommand : SLCommand() {
 		val location = vec?.toLocation(summoner.world) ?: summoner.location.add(summoner.location.direction.multiply(500.0)).apply { y = 192.0 }
 
 		Tasks.async {
-			if (limitSpawns && getExisting(summoner).count() >= MAX_SPAWNS) return@async summoner.userError("You may only have a maximum of $MAX_SPAWNS AI opponents active at once.")
+			if (limitSpawns && !reserveSpawn(summoner)) return@async summoner.userError("You may only have a maximum of $MAX_SPAWNS AI opponents active at once.")
 
 			Tasks.sync {
 				try {
@@ -159,6 +162,7 @@ object AIOpponentCommand : SLCommand() {
 						},
 						suffix = "✦".repeat((difficulty ?: template.difficulty.get())+1),
 						callback = { starship ->
+							if (limitSpawns) releaseSpawn(summoner.uniqueId)
 							summoner.success("Summoned ${template.starshipInfo.miniMessageName}")
 
 							val reinforcementModules = (starship.controller as? AIController)?.getAllModules()?.filterIsInstance<ReinforcementSpawnerModule>().orEmpty()
@@ -178,6 +182,25 @@ object AIOpponentCommand : SLCommand() {
 
 	private fun processController(summoner: Player, controller: AIController) {
 		controller.coreModules[OpponentTrackerModule::class] = OpponentTrackerModule(controller, summoner.uniqueId)
+	}
+
+	private fun reserveSpawn(player: Player): Boolean {
+		synchronized(pendingSpawns) {
+			val now = System.currentTimeMillis()
+			val pending = pendingSpawns.getOrPut(player.uniqueId) { mutableListOf() }
+			pending.removeAll { it < now }
+
+			if (getExisting(player).count() + pending.size >= MAX_SPAWNS) return false
+
+			pending.add(now + PENDING_SPAWN_TIMEOUT_MILLIS)
+			return true
+		}
+	}
+
+	private fun releaseSpawn(player: UUID) {
+		synchronized(pendingSpawns) {
+			pendingSpawns[player]?.removeFirstOrNull()
+		}
 	}
 
 	fun getExisting(player: Player): Collection<Starship> {

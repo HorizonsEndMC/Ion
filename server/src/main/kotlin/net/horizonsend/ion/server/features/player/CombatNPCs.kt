@@ -100,7 +100,7 @@ object CombatNPCs : IonServerComponent(true) {
 					inventoryContents = inventoryCopy
 					despawnTime = if (CombatTimer.isPvpCombatTagged(event.player))
 						CombatTimer.pvpTimerRemainingMillis(event.player).coerceAtLeast(TimeUnit.MINUTES.toMillis(4L)) + System.currentTimeMillis()
-					else TimeUnit.MINUTES.toMillis(4L) + System.currentTimeMillis()
+					else TimeUnit.SECONDS.toMillis(15L) + System.currentTimeMillis()
 					wasInCombat = CombatTimer.isPvpCombatTagged(event.player)
 				}
 			}

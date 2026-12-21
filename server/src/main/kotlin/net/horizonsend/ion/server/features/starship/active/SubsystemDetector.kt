@@ -17,6 +17,7 @@ import net.horizonsend.ion.server.features.multiblock.type.particleshield.BoxShi
 import net.horizonsend.ion.server.features.multiblock.type.particleshield.BubbleShieldMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.particleshield.EventShieldMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.particleshield.SphereShieldMultiblock
+import net.horizonsend.ion.server.features.multiblock.type.starship.FreighterCargoMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.IndustrialInvulnerabilityUnitMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.LandingGearMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.SubsystemMultiblock
@@ -38,6 +39,7 @@ import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.checklist.MediumReactorMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.checklist.MiniReactorMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.checklist.SmallReactorMultiblock
+import net.horizonsend.ion.server.features.starship.StarshipType
 import net.horizonsend.ion.server.features.starship.control.signs.StarshipSigns
 import net.horizonsend.ion.server.features.starship.subsystem.DirectionalSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.StarshipSubsystem
@@ -55,6 +57,7 @@ import net.horizonsend.ion.server.features.starship.subsystem.misc.CryopodSubsys
 import net.horizonsend.ion.server.features.starship.subsystem.misc.DisruptorSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.GravityWellSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.HyperdriveSubsystem
+import net.horizonsend.ion.server.features.starship.subsystem.misc.FreighterCargoSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.IndustrialInvulnerabilityUnitSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.JumpBeaconSubsystem
 import net.horizonsend.ion.server.features.starship.subsystem.misc.JumpFieldGeneratorSubsystem
@@ -305,6 +308,14 @@ object SubsystemDetector {
 
 			is IndustrialInvulnerabilityUnitMultiblock -> {
 				starship.subsystems += IndustrialInvulnerabilityUnitSubsystem(starship, sign, multiblock)
+			}
+
+			is FreighterCargoMultiblock -> {
+				if (starship.type != StarshipType.JUMP_FREIGHTER) {
+					throw ActiveStarshipFactory.StarshipActivationException("Freighter Cargo Units can only be used on Jump Freighters!")
+				}
+
+				starship.subsystems += FreighterCargoSubsystem(starship, sign, multiblock)
 			}
 
 			is AbstractCommandBurstMultiblock -> {

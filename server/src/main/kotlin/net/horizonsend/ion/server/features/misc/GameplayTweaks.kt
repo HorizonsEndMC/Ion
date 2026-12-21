@@ -45,6 +45,7 @@ import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
 import org.bukkit.event.player.PlayerKickEvent
 import org.bukkit.event.world.PortalCreateEvent
+import org.bukkit.inventory.ItemStack
 
 object GameplayTweaks : IonServerComponent() {
 	override fun onEnable() {
@@ -216,26 +217,36 @@ object GameplayTweaks : IonServerComponent() {
 	private fun landArenaCleaner() {
 		for (player in Bukkit.getOnlinePlayers()) {
 			if (player.world.hasFlag(WorldFlag.ARENA)) {
-				for (item in player.inventory) {
+				for (slot in 0 until player.inventory.size) {
+					val item = player.inventory.getItem(slot)
 					if (item == null || item.isEmpty) continue
-					if (!item.enchantments.isEmpty()
-						|| item.displayNameString.contains("") // HE logo character people love to spam
-						|| item.type == Material.MACE
-						|| item.type == Material.CROSSBOW
-						|| item.type == Material.FIREWORK_ROCKET
-						|| item.type == Material.NETHERITE_SWORD
-						|| item.type == Material.DIAMOND_SWORD
-						|| item.type == Material.IRON_SWORD
-						|| item.type == Material.GOLDEN_SWORD
-						|| item.type == Material.COPPER_SWORD
-						|| item.type == Material.STONE_SWORD
-						|| item.type == Material.WOODEN_SWORD
-					)  {
-						player.inventory.remove(item)
+					if (isIllegalArenaItem(item)) {
+						player.inventory.setItem(slot, null)
 						player.sendMessage(text("An illegal item has been removed from your inventory.", HE_DARK_ORANGE))
 					}
 				}
+
+				val cursorItem = player.itemOnCursor
+				if (!cursorItem.isEmpty && isIllegalArenaItem(cursorItem)) {
+					player.setItemOnCursor(null)
+					player.sendMessage(text("An illegal item has been removed from your inventory.", HE_DARK_ORANGE))
+				}
 			}
 		}
+	}
+
+	private fun isIllegalArenaItem(item: ItemStack): Boolean {
+		return !item.enchantments.isEmpty()
+			|| item.displayNameString.contains("") // HE logo character people love to spam
+			|| item.type == Material.MACE
+			|| item.type == Material.CROSSBOW
+			|| item.type == Material.FIREWORK_ROCKET
+			|| item.type == Material.NETHERITE_SWORD
+			|| item.type == Material.DIAMOND_SWORD
+			|| item.type == Material.IRON_SWORD
+			|| item.type == Material.GOLDEN_SWORD
+			|| item.type == Material.COPPER_SWORD
+			|| item.type == Material.STONE_SWORD
+			|| item.type == Material.WOODEN_SWORD
 	}
 }

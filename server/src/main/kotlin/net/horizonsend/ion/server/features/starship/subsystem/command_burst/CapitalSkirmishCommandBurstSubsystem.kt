@@ -1,6 +1,5 @@
 package net.horizonsend.ion.server.features.starship.subsystem.command_burst
 
-import net.horizonsend.ion.common.extensions.userError
 import net.horizonsend.ion.server.configuration.starship.CapitalSkirmishCommandBurstBalancing
 import net.horizonsend.ion.server.features.cache.PlayerCache
 import net.horizonsend.ion.server.features.multiblock.type.starship.weapon.heavy.CapitalSkirmishCommandBurstMultiblock
@@ -30,11 +29,6 @@ class CapitalSkirmishCommandBurstSubsystem(
 		val playerPilot = starship.playerPilot ?: return
 		val fleet = Fleets.findByMember(playerPilot)
 
-		if (fleet == null) {
-			playerPilot.userError("You must be in a fleet to use command bursts!")
-			return
-		}
-
 		starship.addStatusEffect(
 			StarshipStatusEffect(
 				StarshipStatusEffectTypes.CRUISE_SPEED,
@@ -52,6 +46,8 @@ class CapitalSkirmishCommandBurstSubsystem(
 				starship,
 			)
 		)
+
+		if (fleet == null) return
 
 		for (otherStarship in starships) {
 			val otherPlayer = otherStarship.playerPilot ?: continue

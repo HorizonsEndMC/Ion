@@ -103,6 +103,7 @@ import net.horizonsend.ion.server.features.multiblock.type.processing.automason.
 import net.horizonsend.ion.server.features.multiblock.type.shipfactory.AdvancedShipFactoryParent
 import net.horizonsend.ion.server.features.multiblock.type.shipfactory.AdvancedShipFactoryParent.AdvancedShipFactoryMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.shipfactory.ShipFactoryMultiblock
+import net.horizonsend.ion.server.features.multiblock.type.starship.FreighterCargoMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.HornMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.IndustrialInvulnerabilityUnitMultiblock
 import net.horizonsend.ion.server.features.multiblock.type.starship.LandingGearMultiblock
@@ -465,6 +466,7 @@ object MultiblockRegistration : IonServerComponent() {
 		registerMultiblock(LargeReactorMultiblock)
 		registerMultiblock(FuelTankMultiblock)
 		registerMultiblock(IndustrialInvulnerabilityUnitMultiblock)
+		registerMultiblock(FreighterCargoMultiblock)
 
 		registerMultiblock(OdometerMultiblock)
 		registerMultiblock(LandingGearMultiblock)
