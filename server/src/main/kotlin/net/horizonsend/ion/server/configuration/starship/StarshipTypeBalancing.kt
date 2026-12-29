@@ -60,6 +60,7 @@ data class NewStarshipBalancing(
 	data class WeaponDefaults(
 		val weapons: List<StarshipWeaponBalancing<*>> = listOf(
 			TorpedoBalancing(),
+			HeavyTorpedoBalancing(),
 			EMPMissileBalancing(),
 			HeavyLaserBalancing(),
 			PhaserBalancing(),
@@ -85,6 +86,7 @@ data class NewStarshipBalancing(
 			PointDefenseBalancing(),
 			PulseCannonBalancing(),
 			PlasmaCannonBalancing(),
+			HeavyPlasmaCannonBalancing(),
 			LaserCannonBalancing(),
 			InterceptorCannonBalancing(),
 			AdvancedProbeBalancing(),
@@ -121,6 +123,95 @@ data class NewStarshipBalancing(
 
 	@Serializable
 	data class ShipClasses(
+		// START AI SHIPS
+		// This was needed to be added so that AI ships of tech 2 varients could use weapons that aren't on player ships due to balancing
+		val aiLightStarfighter: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
+			sneakFlyAccelDistance = 4,
+			maxSneakFlyAccel = 4,
+			warmupTime = 10,
+			interdictionRange = 500,
+			jumpStrength = 1.0,
+			wellStrength = 0.0,
+			hyperspaceRangeMultiplier = 1.5,
+			weaponOverrides = listOf(
+				HeavyPlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = true)),
+				HeavyTorpedoBalancing(fireRestrictions = FireRestrictions(canFire = true)),
+				EMPMissileBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 1)
+			),
+			shipSounds = StarshipSounds(
+				explodeNear = SoundInfo("horizonsend:starship.explosion.fighter.near"),
+				explodeFar = SoundInfo("horizonsend:starship.explosion.fighter.far")
+			)
+		),
+		val aiHeavyStarfighter: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
+			sneakFlyAccelDistance = 4,
+			maxSneakFlyAccel = 4,
+			warmupTime = 10,
+			interdictionRange = 500,
+			jumpStrength = 1.0,
+			wellStrength = 0.0,
+			hyperspaceRangeMultiplier = 1.5,
+			shieldPowerMultiplier = 0.8,
+			shieldRegenMultiplier = 0.9,
+			weaponOverrides = listOf(
+				HeavyPlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = true)),
+				HeavyTorpedoBalancing(fireRestrictions = FireRestrictions(canFire = true)),
+				EMPMissileBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(12))
+			),
+			shipSounds = StarshipSounds(
+				explodeNear = SoundInfo("horizonsend:starship.explosion.fighter.near"),
+				explodeFar = SoundInfo("horizonsend:starship.explosion.fighter.far")
+			)
+		),
+		val aiScramblerStarfighter: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
+			directControlSpeedMultiplier = 1.15,
+			sneakFlyAccelDistance = 4,
+			maxSneakFlyAccel = 4,
+			warmupTime = 10,
+			interdictionRange = 350,
+			jumpStrength = 1.0,
+			wellStrength = 1.0,
+			hyperspaceRangeMultiplier = 1.5,
+			cruiseSpeedMultiplier = 0.95,
+			weaponOverrides = listOf(
+				HeavyPlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = true)),
+				ScramblerBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 1),
+				HeavyTorpedoBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2),
+				EMPMissileBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(12))
+			),
+			shieldPowerMultiplier = 0.8,
+			shieldRegenMultiplier = 0.8,
+			shipSounds = StarshipSounds(
+				explodeNear = SoundInfo("horizonsend:starship.explosion.fighter.near"),
+				explodeFar = SoundInfo("horizonsend:starship.explosion.fighter.far")
+			)
+		),
+		val aiAssaultGunship: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
+			directControlSpeedMultiplier = 1.15,
+			sneakFlyAccelDistance = 5,
+			maxSneakFlyAccel = 2,
+			interdictionRange = 500,
+			warmupTime = 10,
+			jumpStrength = 1.0,
+			wellStrength = 1.0,
+			hyperspaceRangeMultiplier = 1.6,
+			cruiseSpeedMultiplier = 1.0,
+			shieldPowerMultiplier = 1.2,
+			shieldRegenMultiplier = 0.65,
+			weaponOverrides = listOf(
+				HeavyPlasmaCannonBalancing(fireRestrictions = FireRestrictions(canFire = true)),
+				HeavyTorpedoBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2),
+				WebifierBalancing(fireRestrictions =  FireRestrictions(canFire = true)),
+				EMPMissileBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2, boostChargeNanos = TimeUnit.SECONDS.toNanos(10)),
+				GaussCannonBalancing(fireRestrictions = FireRestrictions(canFire = true), maxPerShot = 2)
+			),
+			shipSounds = StarshipSounds(
+				explodeNear = SoundInfo("horizonsend:starship.explosion.small.near"),
+				explodeFar = SoundInfo("horizonsend:starship.explosion.small.far")
+			)
+		),
+
+		// START PLAYER PILOTED SHIPS
 		val speeder: StarshipTypeBalancing = StanrdardStarshipTypeBalancing(
 			sneakFlyAccelDistance = 3,
 			maxSneakFlyAccel = 3,

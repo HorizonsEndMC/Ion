@@ -40,6 +40,7 @@ import net.horizonsend.ion.server.features.ai.spawning.formatLocationSupplier
 import net.horizonsend.ion.server.features.ai.spawning.isSystemOccupied
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.BagSpawner
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.BagSpawner.Companion.asBagSpawned
+import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.MultiSpawner
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.RandomShipSupplier
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.SingleSpawn
 import net.horizonsend.ion.server.features.ai.spawning.spawner.mechanics.WeightedShipSupplier
@@ -57,6 +58,7 @@ import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.DAGGER
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.DAYBREAK
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.FASHIGUN
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.FURIOUS
+import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.GRYPHON_II
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.INFLICT
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.LOUMAI
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.MALINGSHU_REINFORCED
@@ -69,12 +71,15 @@ import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.RAIDER
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.REAVER
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.RESOLUTE
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.SCYTHE
+import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.STILETTO_II
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.SWARMER
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.TENETA
+import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.TENETA_II
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.TERALITH
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.VERDOLITH_REINFORCED
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.VERDOLITH_REINFORCEMENT
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.VETERAN
+import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.VETERAN_II
 import net.horizonsend.ion.server.features.ai.starship.AITemplateRegistry.spawnChance
 import net.horizonsend.ion.server.features.ai.util.AITarget
 import net.horizonsend.ion.server.features.ai.util.SpawnMessage
@@ -591,7 +596,14 @@ object AISpawners : IonServerComponent(true) {
 							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.MANTIS), 0.2),
 							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.HERNSTEIN), 0.2),
 							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.FYR), 0.2),
-							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.BLOODSTAR), 0.2)
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.BLOODSTAR), 0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.RANKOR_II),0.4),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.MANKAR_II),0.4),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.GROZA_II),0.4),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.HIRO_II),0.4),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.TEMPEST_II),0.4),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.VELASCO_II),0.4),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.MANTIS_II),0.4)
 						)
 					),
 					WorldSettings(
@@ -606,7 +618,14 @@ object AISpawners : IonServerComponent(true) {
 							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.MANTIS), 0.2),
 							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.HERNSTEIN), 0.2),
 							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.FYR), 0.2),
-							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.BLOODSTAR), 0.2)
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.BLOODSTAR), 0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.RANKOR_II),0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.MANKAR_II),0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.GROZA_II),0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.HIRO_II),0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.TEMPEST_II),0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.VELASCO_II),0.2),
+							spawnChance(PIRATES.asSpawnedShip(AITemplateRegistry.MANTIS_II),0.2)
 						)
 					),
 					*WorldSettings(
@@ -654,7 +673,14 @@ object AISpawners : IonServerComponent(true) {
 					PIRATES.asSpawnedShip(AITemplateRegistry.MANTIS),
 					PIRATES.asSpawnedShip(AITemplateRegistry.HERNSTEIN),
 					PIRATES.asSpawnedShip(AITemplateRegistry.FYR),
-					PIRATES.asSpawnedShip(AITemplateRegistry.BLOODSTAR)
+					PIRATES.asSpawnedShip(AITemplateRegistry.BLOODSTAR),
+					PIRATES.asSpawnedShip(AITemplateRegistry.RANKOR_II),
+					PIRATES.asSpawnedShip(AITemplateRegistry.MANKAR_II),
+					PIRATES.asSpawnedShip(AITemplateRegistry.GROZA_II),
+					PIRATES.asSpawnedShip(AITemplateRegistry.HIRO_II),
+					PIRATES.asSpawnedShip(AITemplateRegistry.TEMPEST_II),
+					PIRATES.asSpawnedShip(AITemplateRegistry.VELASCO_II),
+					PIRATES.asSpawnedShip(AITemplateRegistry.MANTIS_II)
 				),
 				pirateLocusScheduler.spawnLocationProvider,
 				SpawnMessage.WorldMessage("<$PIRATE_SATURATED_RED>More pirates spotted!".miniMessage()),
@@ -961,12 +987,16 @@ object AISpawners : IonServerComponent(true) {
 						templates = listOf(
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN), 0.12),
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(PATROLLER), 0.12),
-							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA), 0.12),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA), 0.10),
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(BULWARK), 0.12),
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(CONTRACTOR), 0.12),
-							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAGGER), 0.12),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAGGER), 0.10),
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAYBREAK), 0.12),
-							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(RESOLUTE), 0.20)
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(RESOLUTE), 0.20),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN_II), 0.15),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(GRYPHON_II), 0.15),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(STILETTO_II), 0.15),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA_II), 0.12)
 						)
 					),
 					WorldSettings(
@@ -983,7 +1013,10 @@ object AISpawners : IonServerComponent(true) {
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAGGER), 0.12),
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAYBREAK), 0.12),
 							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(RESOLUTE), 0.30),
-
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN_II), 0.15),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(GRYPHON_II), 0.15),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(STILETTO_II), 0.20),
+							spawnChance(SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA_II), 0.15),
 							)
 					),
 				)
@@ -1011,8 +1044,8 @@ object AISpawners : IonServerComponent(true) {
 			)
 		}
 
-		val privateerLocusScheduler = LocusScheduler(
-			storageKey = "PRIVATEER_LOCUS",
+		val privateerNavalLocusScheduler = LocusScheduler(
+			storageKey = "PRIVATEER_NAVAL_LOCUS",
 			"<$PRIVATEER_LIGHT_TEAL>Privateer<${HE_MEDIUM_GRAY}> Naval Drills".miniMessage(),
 			PRIVATEER_LIGHT_TEAL,
 			duration = { Duration.ofMinutes(30) },
@@ -1027,8 +1060,8 @@ object AISpawners : IonServerComponent(true) {
 
 		registerGlobalSpawner(
 			GlobalWorldSpawner(
-				"PRIVATEER_LOCUS",
-			privateerLocusScheduler,
+				"PRIVATEER_NAVAL_LOCUS",
+			privateerNavalLocusScheduler,
 			SingleSpawn(
 				RandomShipSupplier(
 					SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN),
@@ -1041,12 +1074,51 @@ object AISpawners : IonServerComponent(true) {
 					SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAYBREAK),
 					SYSTEM_DEFENSE_FORCES.asSpawnedShip(RESOLUTE)
 				),
-				privateerLocusScheduler.spawnLocationProvider,
+				privateerNavalLocusScheduler.spawnLocationProvider,
 				SpawnMessage.WorldMessage("<$PRIVATEER_LIGHT_TEAL>Privateer patrol <${HE_MEDIUM_GRAY}>operation vessel {0} spawned at {1}, {3}, in {4}".miniMessage()),
-				{ _ -> Supplier { privateerLocusScheduler.difficulty!! } },
+				{ _ -> Supplier { privateerNavalLocusScheduler.difficulty!! } },
 				targetModeSupplier = { AITarget.TargetMode.PLAYER_ONLY }
 			)
 		))
+
+		val privateerMarineLocusScheduler = LocusScheduler(
+			storageKey = "PRIVATEER_MARINE_LOCUS",
+			"<$PRIVATEER_LIGHT_TEAL>Privateer<${HE_MEDIUM_GRAY}> Fleet Training".miniMessage(),
+			PRIVATEER_LIGHT_TEAL,
+			duration = { Duration.ofMinutes(30) },
+			separation = { getRandomDuration(Duration.ofHours(3), Duration.ofHours(6)) },
+			difficultySupplier = DifficultyModule::regularSpawnDifficultySupplier,
+			"<$PRIVATEER_LIGHT_TEAL>Privateer Fleet Training<${HE_MEDIUM_GRAY}> will be conducted in {0} at {1} {3}. Please avoid the area.".miniMessage(),
+			"<$PRIVATEER_LIGHT_TEAL>Privateer Fleet Training<${HE_MEDIUM_GRAY}> have ended".miniMessage(),
+			radius = 1750.0,
+			spawnSeparation = { getRandomDuration(Duration.ofSeconds(15), Duration.ofSeconds(30)) },
+			listOf("Horizon")
+		)
+
+		registerGlobalSpawner(
+			GlobalWorldSpawner(
+				"PRIVATEER_MARINE_LOCUS",
+				privateerMarineLocusScheduler,
+				SingleSpawn(
+					RandomShipSupplier(
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN_II),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(GRYPHON_II),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA_II),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(STILETTO_II),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(PATROLLER),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(BULWARK),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(CONTRACTOR),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAYBREAK),
+						SYSTEM_DEFENSE_FORCES.asSpawnedShip(RESOLUTE)
+					),
+					privateerMarineLocusScheduler.spawnLocationProvider,
+					SpawnMessage.WorldMessage("<$PRIVATEER_LIGHT_TEAL>Privateer Fleet <${HE_MEDIUM_GRAY}> vessel {0} spawned at {1}, {3}, in {4}".miniMessage()),
+					{ _ -> Supplier { privateerMarineLocusScheduler.difficulty!! } },
+					targetModeSupplier = { AITarget.TargetMode.PLAYER_ONLY }
+				)
+			))
 
 		val cappedDifficulty = {world : World ->
 			val result = DifficultyModule.regularSpawnDifficultySupplier(world).get().coerceAtLeast(1)
@@ -1137,7 +1209,7 @@ object AISpawners : IonServerComponent(true) {
 				),
 				BagSpawner(
 					locationProvider = formatLocationSupplier(it, 1500.0, 2500.0),
-					budget = VariableIntegerAmount(30, 50),
+					budget = VariableIntegerAmount(35, 60),
 					groupMessage = "<$PRIVATEER_LIGHT_TEAL>Privateer <${HE_MEDIUM_GRAY}>Assault Force has been spotted engaging a target in {3}, at {0} {2}".miniMessage(),
 					individualSpawnMessage = null,
 					difficultySupplier = DifficultyModule::regularSpawnDifficultySupplier,
@@ -1145,8 +1217,10 @@ object AISpawners : IonServerComponent(true) {
 					fleetSupplier = { null },
 					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(DAGGER).withRandomRadialOffset(200.0, 225.0, 0.0, 250.0), 2),
 					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN).withRandomRadialOffset(175.0, 200.0, 0.0, 250.0), 4),
+					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(VETERAN_II).withRandomRadialOffset(75.0, 200.0, 0.0, 250.0), 8),
 					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(PATROLLER).withRandomRadialOffset(150.0, 175.0, 0.0, 250.0), 4),
-					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA).withRandomRadialOffset(100.0, 125.0, 0.0, 250.0), 4),
+					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(TENETA_II).withRandomRadialOffset(100.0, 125.0, 0.0, 250.0), 8),
+					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(STILETTO_II).withRandomRadialOffset(125.0, 200.0, 0.0, 250.0), 10),
 					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(CONTRACTOR).withRandomRadialOffset(50.0, 75.0, 0.0, 250.0), 7),
 					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(BULWARK).withRandomRadialOffset(0.0, 50.0, 0.0, 250.0), 15),
 					asBagSpawned(SYSTEM_DEFENSE_FORCES.asSpawnedShip(RESOLUTE).withRandomRadialOffset(0.0, 50.0, 0.0, 250.0), 25),

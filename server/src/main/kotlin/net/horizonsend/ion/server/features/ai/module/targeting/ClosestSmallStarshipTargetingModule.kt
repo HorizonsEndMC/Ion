@@ -64,7 +64,10 @@ class ClosestSmallStarshipTargetingModule(
 
 	private val aiSortMap = mapOf(
 		StarshipType.AI_STARFIGHTER to 0,
+		StarshipType.AI_SCRAMBLER to 0,
+		StarshipType.AI_HEAVY_STARFIGHTER to 0,
 		StarshipType.AI_GUNSHIP to 1,
+		StarshipType.AI_ASSAULT_GUNSHIP to 1,
 		StarshipType.AI_CORVETTE to 2,
 		StarshipType.AI_SHUTTLE to 0,
 		StarshipType.AI_TRANSPORT to 1,
