@@ -1,6 +1,9 @@
 package net.horizonsend.ion.common.database.schema.economy
 
+import com.mongodb.client.model.Filters
+import com.mongodb.client.model.FindOneAndUpdateOptions
 import com.mongodb.client.model.IndexOptions
+import com.mongodb.client.model.ReturnDocument
 import com.mongodb.client.result.DeleteResult
 import net.horizonsend.ion.common.database.DbObject
 import net.horizonsend.ion.common.database.Oid
@@ -16,9 +19,11 @@ import org.litote.kmongo.combine
 import org.litote.kmongo.deleteOneById
 import org.litote.kmongo.ensureIndex
 import org.litote.kmongo.ensureUniqueIndex
+import org.litote.kmongo.eq
 import org.litote.kmongo.inc
 import org.litote.kmongo.setValue
 import org.litote.kmongo.updateOneById
+import org.litote.kmongo.util.KMongoUtil.idFilterQuery
 
 class StationRentalZone(
 	override val _id: Oid<StationRentalZone>,
@@ -99,6 +104,22 @@ class StationRentalZone(
 				setValue(StationRentalZone::trustedNations, setOf()),
 				setValue(StationRentalZone::collectRentFromOwnerBalance, false),
 			))
+		}
+
+		fun abandon(id: Oid<StationRentalZone>, owner: SLPlayerId): Double? {
+			return col.findOneAndUpdate(
+				Filters.and(idFilterQuery(id), StationRentalZone::owner eq owner),
+				combine(
+					setValue(StationRentalZone::owner, null),
+					setValue(StationRentalZone::rentBalance, 0.0),
+					setValue(StationRentalZone::rentLastCharged, 0L),
+					setValue(StationRentalZone::trustedPlayers, setOf()),
+					setValue(StationRentalZone::trustedSettlements, setOf()),
+					setValue(StationRentalZone::trustedNations, setOf()),
+					setValue(StationRentalZone::collectRentFromOwnerBalance, false),
+				),
+				FindOneAndUpdateOptions().returnDocument(ReturnDocument.BEFORE)
+			)?.rentBalance
 		}
 	}
 }
