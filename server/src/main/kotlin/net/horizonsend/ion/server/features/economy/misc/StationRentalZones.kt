@@ -271,14 +271,19 @@ object StationRentalZones : IonServerComponent() {
 		val future = FutureInputResult()
 
 		Tasks.async {
-			StationRentalZone.removeOwner(zoneRegion.id)
+			val refund = StationRentalZone.abandon(zoneRegion.id, player.slPlayerId)
+
+			if (refund == null) {
+				future.complete(InputResult.FailureReason(listOf(text("You don't own that zone!", RED))))
+				return@async
+			}
 
 			val messages = mutableListOf(template(text("You gave up ownership of {0} at {1}.", HE_MEDIUM_GRAY), zoneRegion.name, zoneRegion.getParentRegion().name))
 
-			if (zoneRegion.rentBalance > 0) messages.add(template(text("{0} of the remaining rent balance has been added to your accont.", GREEN), zoneRegion.rentBalance.toCreditComponent()))
+			if (refund > 0) messages.add(template(text("{0} of the remaining rent balance has been added to your accont.", GREEN), refund.toCreditComponent()))
 
 			Tasks.sync {
-				if (zoneRegion.rentBalance > 0) player.depositMoney(zoneRegion.rentBalance)
+				if (refund > 0) player.depositMoney(refund)
 			}
 
 			future.complete(InputResult.SuccessReason(messages))
