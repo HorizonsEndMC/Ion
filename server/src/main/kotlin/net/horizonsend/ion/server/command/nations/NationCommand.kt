@@ -55,6 +55,7 @@ import net.horizonsend.ion.server.features.progression.achievements.Achievement
 import net.horizonsend.ion.server.features.progression.achievements.rewardAchievement
 import net.horizonsend.ion.server.features.world.IonWorld.Companion.hasFlag
 import net.horizonsend.ion.server.features.world.WorldFlag
+import net.horizonsend.ion.server.gui.invui.misc.TrustManagementMenu.Companion.nation
 import net.horizonsend.ion.server.miscellaneous.utils.Notify
 import net.horizonsend.ion.server.miscellaneous.utils.VAULT_ECO
 import net.horizonsend.ion.server.miscellaneous.utils.actualStyle
@@ -80,6 +81,7 @@ import org.litote.kmongo.eq
 import org.litote.kmongo.gte
 import org.litote.kmongo.ne
 import org.litote.kmongo.setValue
+import org.stringtemplate.v4.compiler.STParser
 import java.util.Date
 import kotlin.Boolean
 import kotlin.math.roundToInt
@@ -611,6 +613,9 @@ internal object NationCommand : SLCommand() {
 			failIf(regionDominionTerritory.trustedPlayers.contains(playerId)) {
 				"$playerName is already trusted in $territory"
 			}
+			failIf(regionDominionTerritory.nation != nationId) {
+				"You cannot trust $playerName to territory $territory"
+			}
 
 			DominionTerritory.trustPlayer(regionDominionTerritory.id, playerId)
 
@@ -626,6 +631,9 @@ internal object NationCommand : SLCommand() {
 
 		failIf(regionTerritory.trustedPlayers.contains(playerId)) {
 			"$playerName is already trusted in $territory"
+		}
+		failIf(regionTerritory.nation != nationId) {
+			"You cannot trust $playerName to territory $territory"
 		}
 
 		Territory.trustPlayer(regionTerritory.id, playerId)
@@ -653,6 +661,9 @@ internal object NationCommand : SLCommand() {
 			failIf(regionDominionTerritory.trustedSettlements.contains(settlementId)) {
 				"$settlement is already trusted in $territory"
 			}
+			failIf(regionDominionTerritory.nation != nationId) {
+				"You cannot trust settlement $settlement to territory $territory"
+			}
 
 			DominionTerritory.trustSettlement(regionDominionTerritory.id, settlementId)
 
@@ -668,6 +679,9 @@ internal object NationCommand : SLCommand() {
 
 		failIf(regionTerritory.trustedSettlements.contains(settlementId)) {
 			"$settlement is already trusted in $territory"
+		}
+		failIf(regionTerritory.nation != nationId) {
+			"You cannot trust $settlement to territory $territory"
 		}
 
 		Territory.trustSettlement(regionTerritory.id, settlementId)
@@ -695,6 +709,9 @@ internal object NationCommand : SLCommand() {
 			failIf(regionDominionTerritory.trustedNations.contains(otherNationId)) {
 				"$nation is already trusted in $territory"
 			}
+			failIf(regionDominionTerritory.nation != nationId) {
+				"You cannot trust the $nation to territory $territory"
+			}
 
 			DominionTerritory.trustNation(regionDominionTerritory.id, otherNationId)
 
@@ -710,6 +727,9 @@ internal object NationCommand : SLCommand() {
 
 		failIf(regionTerritory.trustedNations.contains(otherNationId)) {
 			"$nation is already trusted in $territory"
+		}
+		failIf(regionTerritory.nation != nationId) {
+			"You cannot trust $nation to territory $territory"
 		}
 
 		Territory.trustNation(regionTerritory.id, otherNationId)
