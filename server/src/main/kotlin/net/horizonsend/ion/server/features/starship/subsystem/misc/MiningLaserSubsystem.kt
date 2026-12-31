@@ -143,7 +143,7 @@ class MiningLaserSubsystem(
 			} else {
 				cancel()
 			}
-		}.runTaskTimer(IonServer, 0L, 5L)
+		}.runTaskTimer(IonServer, 5L, 5L)
 
 		starship.world.players
 			.filter { it.location.distance(multiblock.getFirePointOffset().plus(pos).toLocation(starship.world)) < multiblock.range * 2 }
